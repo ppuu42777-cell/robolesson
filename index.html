@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboLesson 机器人实验课智能备课智能体</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #dce4ef;
+    --text: #162235;
+    --muted: #55657d;
+    --primary: #1a56db;
+    --primary-dark: #133fa6;
+    --primary-soft: #eaf1ff;
+    --teal: #0d9488;
+    --teal-soft: #e6f7f5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --purple: #6d28d9;
+    --purple-soft: #ede9fe;
+    --shadow: 0 2px 10px rgba(22, 34, 53, 0.06);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f2957 0%, #1a4b9c 60%, #0e7490 100%);
+    color: #fff;
+    padding: 18px 24px;
+    border-bottom: 3px solid #38bdf8;
+  }
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .badge {
+    font-size: 11px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.32);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: #d5e6ff;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #eef3fa; border-color: #b9c8de; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn-ghost-light {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-color: rgba(255,255,255,0.3);
+  }
+  .btn-ghost-light:hover { background: rgba(255,255,255,0.22); }
+  .btn-danger {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-teal {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  .btn-teal:hover { background: #0f766e; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .workspace {
+    max-width: 1440px;
+    margin: 18px auto 36px;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .field select, .field input[type="text"], .field input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+  }
+  .field select:focus, .field input:focus {
+    outline: 2px solid rgba(26, 86, 219, 0.22);
+    border-color: var(--primary);
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .pill {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill:hover, .pill.active {
+    background: var(--primary-soft);
+    border-color: #93c5fd;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .equip-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .equip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 3px 4px;
+    border-radius: 5px;
+  }
+  .equip-item:hover { background: #edf2f9; }
+  .equip-item input { margin-top: 3px; }
+  .risk-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .risk-high { background: var(--red-soft); color: var(--red); }
+  .risk-med { background: var(--amber-soft); color: var(--amber); }
+  .risk-low { background: var(--green-soft); color: var(--green); }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .preset-btn {
+    font-size: 11.5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #c7d6ec;
+    background: #f1f6fd;
+    color: #1e40af;
+    cursor: pointer;
+  }
+  .preset-btn:hover { background: #dceafe; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 11.5px; color: var(--muted); }
+  .metric-val { font-size: 20px; font-weight: 700; margin: 3px 0 2px; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--muted); }
+
+  /* Agent Pipeline Strip */
+  .pipeline-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) {
+    .pipeline-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .agent-node {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 11px;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .agent-node.running {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-2px);
+  }
+  .agent-node.done { border-color: #86efac; background: #f7fef9; }
+  .agent-node.warn { border-color: #fcd34d; background: #fffbeb; }
+  .agent-node.blocked { border-color: #f87171; background: #fef2f2; }
+  .agent-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .agent-status {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  .st-done { background: var(--green-soft); color: var(--green); }
+  .st-warn { background: var(--amber-soft); color: var(--amber); }
+  .st-blocked { background: var(--red-soft); color: var(--red); }
+  .st-run { background: var(--primary-soft); color: var(--primary); }
+  .st-idle { background: #e2e8f0; color: #475569; }
+  .agent-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 5px;
+    min-height: 32px;
+  }
+
+  /* Safety Alert Banner */
+  .safety-banner {
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1.5px solid;
+    display: none;
+  }
+  .safety-banner.show { display: block; }
+  .safety-banner.blocked {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+  .safety-banner.warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #78350f;
+  }
+  .safety-banner.safe {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #14532d;
+  }
+  .safety-banner h3 { margin: 0 0 6px; font-size: 14.5px; }
+  .safety-banner ul { margin: 6px 0 8px 18px; padding: 0; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Tables & Tags */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 8px 0 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .bloom-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--purple-soft);
+    color: var(--purple);
+    margin-right: 6px;
+  }
+  .sev-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sev-BLOCK { background: #dc2626; color: #fff; }
+  .sev-HIGH { background: var(--red-soft); color: var(--red); }
+  .sev-MEDIUM { background: var(--amber-soft); color: var(--amber); }
+  .sev-LOW { background: var(--green-soft); color: var(--green); }
+
+  /* Timeline Visual Bar */
+  .timeline-bar {
+    display: flex;
+    height: 28px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 8px 0 14px;
+  }
+  .timeline-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+  }
+
+  /* Differentiation 3 cols */
+  .diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .diff-grid { grid-template-columns: 1fr; }
+  }
+  .diff-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px;
+    background: var(--surface-2);
+  }
+  .diff-card h4 { margin: 0 0 8px; font-size: 14px; }
+  .diff-support { border-top: 4px solid #0d9488; }
+  .diff-core { border-top: 4px solid #1a56db; }
+  .diff-ext { border-top: 4px solid #7c3aed; }
+
+  .slide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 760px) {
+    .slide-grid { grid-template-columns: 1fr; }
+  }
+  .slide-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    background: #fcfdff;
+  }
+  .slide-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-right: 6px;
+  }
+  .slide-card ul { margin: 6px 0 0 18px; padding: 0; font-size: 12.5px; color: #334155; }
+
+  .optional-adapter {
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .optional-adapter summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #334155;
+  }
+  .code-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    max-height: 180px;
+    white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .glossary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .glossary-chip {
+    background: var(--primary-soft);
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  @media print {
+    header, .sidebar, .tabs, .pipeline-strip, .header-actions, .no-print { display: none !important; }
+    .workspace { display: block; margin: 0; padding: 0; }
+    .tab-panel { display: block !important; page-break-inside: avoid; margin-bottom: 18px; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>
+        <span>RoboLesson</span>
+        <span>机器人实验课智能备课智能体</span>
+        <span class="badge">离线多智能体引擎 · 零外部依赖</span>
+      </h1>
+      <p>首届「智赋香江」AI智能体应用大赛（教育与文创赛道 · AI备课搭档）参评原型 ｜ 课程对齐 → 活动设计 → 安全审查 → 评估量规 → 分层指导</p>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-ghost-light" id="btnExportMd">下载 Markdown 教案</button>
+      <button class="btn btn-ghost-light" id="btnExportHtml">下载可打印 HTML</button>
+      <button class="btn btn-ghost-light" id="btnCopySlides">复制 10 页课件大纲</button>
+      <button class="btn btn-ghost-light" id="btnPrint">打印安全表/教案</button>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR: INPUT FORM -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">
+        <span>教学情境配置</span>
+        <span class="muted">规则知识库驱动</span>
+      </div>
+
+      <div class="preset-bar" title="一键载入典型教学场景">
+        <button class="preset-btn" data-preset="uni_slam">高校·激光雷达SLAM</button>
+        <button class="preset-btn" data-preset="mid_quad">初中·四足步态</button>
+        <button class="preset-btn" data-preset="pri_unsafe">小学·高压拦截演示</button>
+        <button class="preset-btn" data-preset="hs_ros">高中·ROS2仿真</button>
+      </div>
+
+      <div class="field">
+        <label for="gradeLevel">学段与年级</label>
+        <select id="gradeLevel"></select>
+      </div>
+
+      <div class="field">
+        <label for="topicId">实验主题（知识库预设）</label>
+        <select id="topicId"></select>
+      </div>
+
+      <div class="field">
+        <label for="customTopic">自由主题补充 / 自定义课题（可选）</label>
+        <input type="text" id="customTopic" placeholder="例如：水下机器人浮力控制与推进器调试（留空使用预设）">
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="durationMinutes">课时长度（分钟）</label>
+          <input type="number" id="durationMinutes" min="30" max="240" step="5" value="90">
+          <div class="pill-row">
+            <span class="pill" data-dur="45">45分</span>
+            <span class="pill" data-dur="60">60分</span>
+            <span class="pill active" data-dur="90">90分</span>
+            <span class="pill" data-dur="120">120分</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="classSize">班级人数（人）</label>
+          <input type="number" id="classSize" min="4" max="80" step="1" value="32">
+          <div class="pill-row">
+            <span class="pill" data-size="16">16人</span>
+            <span class="pill active" data-size="32">32人</span>
+            <span class="pill" data-size="48">48人</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="studentLevel">学生基础水平</label>
+        <select id="studentLevel">
+          <option value="beginner">入门体验（零基础 / 首次接触该实验）</option>
+          <option value="intermediate" selected>进阶应用（具备基础编程或电路操作经验）</option>
+          <option value="advanced">科研/竞赛强化（可独立调参与故障定位）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>可用实验器材（勾选影响教案步骤与安全规则）</label>
+        <div class="equip-grid" id="equipmentList"></div>
+      </div>
+
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;">
+          <input type="checkbox" id="bilingualTerms" checked>
+          <span>附带中英双语STEM术语表（适配香港/跨境课堂）</span>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" id="btnRun" style="width:100%;justify-content:center;padding:10px;">
+        运行 5-Agent 智能备课流水线
+      </button>
+
+      <details class="optional-adapter">
+        <summary>可选扩展：外部 LLM 润色适配器（默认关闭 · 离线零外网）</summary>
+        <p class="muted" style="margin:6px 0;">
+          当前核心引擎 100% 为本地确定性知识库与规则多智能体，不发送任何外部网络请求。如需接入学校自有 OpenAI 兼容接口进行语言润色，可在此预览结构化 Prompt 负载（默认关闭，不会主动联网）。
+        </p>
+        <label style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <input type="checkbox" id="adapterEnabled">
+          <span>启用可选本地负载预览（仍保持零网络请求）</span>
+        </label>
+        <div id="adapterPayloadWrap" style="display:none;">
+          <div class="muted" style="margin-bottom:4px;">只读 OpenAI-Compatible Payload 预览：</div>
+          <pre class="code-box" id="adapterPayloadBox"></pre>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN CONTENT -->
+  <main>
+    <!-- METRICS PANEL -->
+    <section class="metrics-grid" id="metricsPanel">
+      <div class="metric-card">
+        <div class="metric-label">预计节省备课时间（估算值）</div>
+        <div class="metric-val" id="mPrepSaved">--</div>
+        <div class="metric-sub" id="mPrepNote">基于规则模型估算，非实测均值</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">安全规则检查覆盖</div>
+        <div class="metric-val" id="mSafetyCov">--</div>
+        <div class="metric-sub" id="mSafetySub">器材×学段×人数风控矩阵</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">课时与量规精确校验</div>
+        <div class="metric-val" id="mIntegrity">--</div>
+        <div class="metric-sub" id="mIntegritySub">时间轴总和 / 量规权重和</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">建议分组与设备配比</div>
+        <div class="metric-val" id="mGrouping">--</div>
+        <div class="metric-sub" id="mGroupingSub">自动适配班级规模</div>
+      </div>
+    </section>
+
+    <!-- 5-AGENT PIPELINE VISUALIZER -->
+    <section class="pipeline-strip" id="pipelineStrip">
+      <div class="agent-node" data-agent="alignment">
+        <div class="agent-head"><span>1. 课程对齐 Agent</span><span class="agent-status st-idle">待命</span></div>
+        <div class="agent-desc">Bloom认知层级 × 课标映射</div>
+      </div>
+      <div class="agent-node" data-agent="activity">
+        <div class="agent-head"><span>2. 活动设计 Agent</span><span class="agent-status st-idle">待命</span></div>
+        <div class="agent-desc">分钟级时间轴精确配平</div>
+      </div>
+      <div class="agent-node" data-agent="safety">
+        <div class="agent-head"><span>3. 安全审查 Agent</span><span class="agent-status st-idle">待命</span></div>
+        <div class="agent-desc">高危组合拦截与应急预案</div>
+      </div>
+      <div class="agent-node" data-agent="assessment">
+        <div class="agent-head"><span>4. 评估 Agent</span><span class="agent-status st-idle">待命</span></div>
+        <div class="agent-desc">100分权重量规与随堂题</div>
+      </div>
+      <div class="agent-node" data-agent="differentiation">
+        <div class="agent-head"><span>5. 分层 Agent</span><span class="agent-status st-idle">待命</span></div>
+        <div class="agent-desc">三层脚手架与10页课件</div>
+      </div>
+    </section>
+
+    <!-- SAFETY GATE BANNER -->
+    <section class="safety-banner" id="safetyBanner"></section>
+
+    <!-- TABBED OUTPUT WORKBENCH -->
+    <section class="card">
+      <div class="tabs no-print" id="outputTabs">
+        <button class="tab-btn active" data-tab="overview">完整教案总览</button>
+        <button class="tab-btn" data-tab="timeline">分钟级时间轴</button>
+        <button class="tab-btn" data-tab="safety">安全检查表（可打印）</button>
+        <button class="tab-btn" data-tab="assessment">评估量规与学习单</button>
+        <button class="tab-btn" data-tab="differentiation">分层教学指导</button>
+        <button class="tab-btn" data-tab="slides">10页课件大纲</button>
+        <button class="tab-btn" data-tab="trace">Agent 协同轨迹</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-overview"></div>
+      <div class="tab-panel" id="panel-timeline"></div>
+      <div class="tab-panel" id="panel-safety"></div>
+      <div class="tab-panel" id="panel-assessment"></div>
+      <div class="tab-panel" id="panel-differentiation"></div>
+      <div class="tab-panel" id="panel-slides"></div>
+      <div class="tab-panel" id="panel-trace"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="core">
+(function (root) {
+  'use strict';
+
+  // =========================================================================
+  // 1. STRUCTURED DOMAIN KNOWLEDGE BASE (Grades x Topics x Equipment x Risks)
+  // =========================================================================
+
+  const GRADE_PROFILES = {
+    primary_upper: {
+      id: 'primary_upper',
+      label: '小学高年级（4-6年级）',
+      shortLabel: '小学高年级',
+      ageRange: '9-12岁',
+      groupSize: 4,
+      maxAttentionBlockMin: 12,
+      curriculumStandard: '香港教育局《小学科学及计算思维/STEM教育指引》与国家《义务教育信息科技课程标准（2022）》三至四学段',
+      bloomDistribution: ['理解 Understand', '应用 Apply', '应用 Apply', '分析 Analyze', '创造 Create'],
+      codeStyle: '图形化积木编程（Scratch / Mind+ / Blockly）配合直观参数滑块',
+      mathDepth: '定性观察、比例直觉与简单算术计数',
+      safetyStrictness: 3,
+      defaultEquipment: ['microcontroller', 'wheeled_chassis', 'imu_encoder']
+    },
+    middle: {
+      id: 'middle',
+      label: '初中（7-9年级）',
+      shortLabel: '初中',
+      ageRange: '12-15岁',
+      groupSize: 3,
+      maxAttentionBlockMin: 18,
+      curriculumStandard: '香港中学《资讯及通讯科技/设计与应用科技》初中模块与国家《义务教育信息科技/物理》实验标准',
+      bloomDistribution: ['理解 Understand', '应用 Apply', '分析 Analyze', '分析 Analyze', '评价 Evaluate'],
+      codeStyle: 'MicroPython / Python 脚手架代码（关键函数留空补全）',
+      mathDepth: '一次函数、三角函数直觉、误差百分比与折线图分析',
+      safetyStrictness: 2,
+      defaultEquipment: ['microcontroller', 'quadruped_kit', 'imu_encoder']
+    },
+    high: {
+      id: 'high',
+      label: '高中（10-12年级）',
+      shortLabel: '高中',
+      ageRange: '15-18岁',
+      groupSize: 3,
+      maxAttentionBlockMin: 25,
+      curriculumStandard: '香港DSE《资讯及通讯科技/物理》拓展探究与国家《普通高中通用技术/信息技术（人工智能与机器人）》课程标准',
+      bloomDistribution: ['应用 Apply', '分析 Analyze', '分析 Analyze', '评价 Evaluate', '创造 Create'],
+      codeStyle: 'Python / C++ / ROS2 节点脚本与模块化状态机',
+      mathDepth: '向量几何、矩阵变换基础、PID误差收敛与统计方差分析',
+      safetyStrictness: 2,
+      defaultEquipment: ['sbc_linux', 'lidar_2d', 'wheeled_chassis']
+    },
+    university: {
+      id: 'university',
+      label: '高校本科/实验课（大一至大四）',
+      shortLabel: '高校实验课',
+      ageRange: '18-22岁',
+      groupSize: 2,
+      maxAttentionBlockMin: 35,
+      curriculumStandard: '新工科机器人工程专业实验教学大纲（OBE工程教育认证：复杂工程问题分析、实验设计与安全伦理）',
+      bloomDistribution: ['应用 Apply', '分析 Analyze', '评价 Evaluate', '评价 Evaluate', '创造 Create'],
+      codeStyle: 'C++17 / Python3 / ROS2 Colcon 工作空间与实时日志/Bag回放分析',
+      mathDepth: '齐次变换矩阵、雅可比矩阵、卡尔曼滤波/最小二乘拟合与频域稳定性评估',
+      safetyStrictness: 1,
+      defaultEquipment: ['sbc_linux', 'lidar_2d', 'wheeled_chassis', 'imu_encoder']
+    }
+  };
+
+  const EQUIPMENT_CATALOG = {
+    microcontroller: {
+      id: 'microcontroller',
+      name: '开源主控板 (ESP32 / Arduino / Micro:bit)',
+      category: '计算与控制',
+      riskLevel: 'LOW',
+      voltage: '3.3V-5V USB',
+      unitPerGroup: 1,
+      consumables: ['USB数据线', '杜邦线束', '面包板']
+    },
+    sbc_linux: {
+      id: 'sbc_linux',
+      name: '嵌入式计算板 (Raspberry Pi / Jetson)',
+      category: '计算与控制',
+      riskLevel: 'LOW',
+      voltage: '5V-19V 适配器',
+      unitPerGroup: 1,
+      consumables: ['已烧录镜像TF卡', '散热片与网线', 'HDMI调试线']
+    },
+    wheeled_chassis: {
+      id: 'wheeled_chassis',
+      name: '差速/全向移动小车底盘',
+      category: '运动执行',
+      riskLevel: 'LOW',
+      voltage: '7.4V-12V 带保护电池盒',
+      unitPerGroup: 1,
+      consumables: ['赛道胶带/标定垫', '备用紧固螺丝', '充电座']
+    },
+    quadruped_kit: {
+      id: 'quadruped_kit',
+      name: '桌面级四足机器人实验平台 (12自由度舵机)',
+      category: '运动执行',
+      riskLevel: 'MEDIUM',
+      voltage: '7.4V-12V 舵机供电',
+      unitPerGroup: 1,
+      consumables: ['防滑实验垫', '内六角扳手组', '舵机中位校准尺']
+    },
+    robot_arm: {
+      id: 'robot_arm',
+      name: '桌面级机械臂 (4-6 DOF 限力矩教学款)',
+      category: '运动执行',
+      riskLevel: 'MEDIUM',
+      voltage: '12V-24V 限流电源',
+      unitPerGroup: 1,
+      consumables: ['桌面固定夹具', '坐标标定纸与色块物料', '急停开关']
+    },
+    lidar_2d: {
+      id: 'lidar_2d',
+      name: '2D 激光雷达 (Class 1 旋转扫描模块)',
+      category: '环境感知',
+      riskLevel: 'MEDIUM',
+      voltage: '5V USB/串口',
+      unitPerGroup: 1,
+      consumables: ['USB转串口线', '防碰撞纸箱/挡板障碍物', '镜头擦拭布']
+    },
+    imu_encoder: {
+      id: 'imu_encoder',
+      name: 'IMU 惯导与光电编码器模块',
+      category: '环境感知',
+      riskLevel: 'LOW',
+      voltage: '3.3V-5V',
+      unitPerGroup: 1,
+      consumables: ['水平校准块/量角器', '防静电垫', 'I2C连接线']
+    },
+    camera_depth: {
+      id: 'camera_depth',
+      name: 'RGB/深度视觉相机 (RealSense / OpenCV摄像头)',
+      category: '环境感知',
+      riskLevel: 'LOW',
+      voltage: '5V USB3.0',
+      unitPerGroup: 1,
+      consumables: ['棋盘格标定板', '补光灯', '固定支架']
+    },
+    micro_drone: {
+      id: 'micro_drone',
+      name: '微小型室内无人机（含全包围桨叶保护罩）',
+      category: '飞行平台',
+      riskLevel: 'HIGH',
+      voltage: '3.7V-7.4V 专用电池',
+      unitPerGroup: 1,
+      consumables: ['室内安全防护网/起降垫', '备用桨叶包', '防爆充电袋']
+    },
+    lipo_high_voltage: {
+      id: 'lipo_high_voltage',
+      name: '高倍率锂电池 / 高压直流电源 (>24V / 4S-6S LiPo)',
+      category: '能源动力',
+      riskLevel: 'HIGH',
+      voltage: '14.8V-48V 高放电倍率',
+      unitPerGroup: 1,
+      consumables: ['防爆锂电收纳袋', '阻燃沙桶/干粉灭火器', '测电报警器(BB响)']
+    },
+    soldering_iron: {
+      id: 'soldering_iron',
+      name: '恒温电烙铁与热风焊台 (300-350°C)',
+      category: '加工焊接',
+      riskLevel: 'HIGH',
+      voltage: '220V AC / 350°C高温',
+      unitPerGroup: 1,
+      consumables: ['无铅焊锡丝', '护目镜', '耐高温硅胶垫与抽烟净化器']
+    },
+    industrial_arm_high_power: {
+      id: 'industrial_arm_high_power',
+      name: '大功率工业级机械臂 (>50W / 无碰撞力矩限制)',
+      category: '工业重载',
+      riskLevel: 'HIGH',
+      voltage: '48V-220V 高功率伺服',
+      unitPerGroup: 1,
+      consumables: ['物理安全围栏/光幕', '双通道硬件急停按钮', '安全头盔与警示地贴']
+    },
+    simulator_only: {
+      id: 'simulator_only',
+      name: '仿真实验环境 (Gazebo / Webots / 浏览器虚拟仿真)',
+      category: '软件仿真',
+      riskLevel: 'LOW',
+      voltage: '仅需教学电脑',
+      unitPerGroup: 1,
+      consumables: ['预配置虚拟机/Docker镜像', '实验数据集与参考脚本']
+    }
+  };
+
+  const TOPICS_KB = {
+    quadruped_gait: {
+      id: 'quadruped_gait',
+      title: '四足机器人步态规划与稳定性实验',
+      domain: '运动控制与仿生步态',
+      recommendedEquip: ['quadruped_kit', 'imu_encoder'],
+      coreConcepts: ['对角步态 (Trot)', '占空比 (Duty Factor)', '支撑多边形 (Support Polygon)', '质心投影与IMU俯仰角反馈'],
+      bilingualTerms: [
+        ['步态周期', 'Gait Cycle'],
+        ['对角小跑', 'Trot Gait'],
+        ['占空比', 'Duty Factor'],
+        ['质心稳定性', 'CoM Stability'],
+        ['舵机中位校准', 'Servo Neutral Calibration']
+      ],
+      hookScenario: '展示机器狗在斜坡与碎石地面行走时如何切换步频与抬腿高度，提问：为什么四条腿不同时抬起？',
+      coreMechanism: '通过协调四条腿的支撑相（Stance Phase）与摆动相（Swing Phase）相位差（Walk 90°相位差 vs Trot 180°对角相位差），使质心始终落在支撑脚连线区域内，并利用IMU俯仰/滚转角实时修正机身姿态。',
+      handsOnSteps: {
+        hardware: '1）先将四足机体架空在测试台执行舵机零位校准；2）对比 Walk 与 Trot 步态相位表并下发参数；3）在防滑垫上进行2米直线行走，记录机身偏航角与IMU俯仰波动；4）调节步高与步频，观察稳定性边界。',
+        simulation: '1）在仿真环境中加载12自由度四足URDF模型；2）编写相位发生器切换 Walk/Trot 步态；3）导出质心轨迹与IMU姿态曲线，在10°虚拟斜坡验证倾覆临界点。'
+      },
+      commonFaults: [
+        '起步瞬间“劈叉”或舵机异响 → 舵机装机零位偏移，需立即断电并在架空状态下重新归零',
+        '行进明显向一侧跑偏 → 左右侧步长不一致或足端摩擦力不均，检查腿长标定与脚垫磨损',
+        '机身剧烈点头晃动 → 步频过高导致舵机响应滞后，降低步频或减小抬腿高度'
+      ],
+      worksheetPrompts: [
+        '对比 Walk 步态与 Trot 步态在相同时间内的前进距离与机身最高俯仰角差异，填入实验记录表。',
+        '当占空比从 0.75 降低到 0.50 时，静态稳定性发生了什么变化？请结合“支撑多边形”解释。',
+        '画出你调试出的最优步态四条腿相位时序图（横轴为周期 0~100%，标记支撑相与摆动相）。'
+      ],
+      exitTickets: [
+        { q: '在标准对角步态（Trot）中，左前腿与哪一条腿保持同步摆动？', a: '右后腿（对角腿同步以维持动态平衡）。', bloom: '记忆/理解' },
+        { q: '若机器人行走时频繁向左侧偏航，以下哪项排查优先级最高？', a: '检查左侧与右侧舵机零位偏移及步长映射系数是否对称。', bloom: '分析' },
+        { q: '若需让四足机器人在湿滑瓷砖上稳定通行，应如何调整步高、步频与占空比？', a: '适当降低步频与步高、提高占空比以增加同时着地足数并减少横向滑移。', bloom: '评价/创造' }
+      ],
+      differentiation: {
+        support: '提供可视化四腿相位对照卡片与预填好80%参数的步态模板，学生仅需调整步频与抬腿高度两个滑块并观察记录。',
+        core: '独立完成舵机零位校准、Walk/Trot 双步态切换测试，绘制步频-偏航误差曲线并撰写稳定性分析。',
+        extension: '引入 IMU 俯仰角闭环补偿（比例增益 Kp 调参），挑战在 8° 坡道上保持机身水平并计算能耗/速度比。'
+      }
+    },
+
+    lidar_slam: {
+      id: 'lidar_slam',
+      title: '激光雷达建图与 SLAM 定位实验',
+      domain: '环境感知与自主导航',
+      recommendedEquip: ['sbc_linux', 'lidar_2d', 'wheeled_chassis'],
+      coreConcepts: ['极坐标点云扫描', '占据栅格地图 (Occupancy Grid)', '里程计与扫描匹配 (Scan Matching)', '回环检测 (Loop Closure)'],
+      bilingualTerms: [
+        ['即时定位与地图构建', 'SLAM'],
+        ['激光雷达点云', 'LiDAR Point Cloud'],
+        ['占据栅格地图', 'Occupancy Grid Map'],
+        ['扫描匹配', 'Scan Matching'],
+        ['回环闭合', 'Loop Closure']
+      ],
+      hookScenario: '播放仓库AGV在陌生走廊首次运行便自动绘出精确平面图的片段，提出核心问题：没有GPS的室内，机器人如何同时知道“我在哪”和“地图长什么样”？',
+      coreMechanism: '2D激光雷达以固定角频率发射激光脉冲并测距，输出 (角度, 距离) 极坐标点云；SLAM算法结合里程计先验与相邻帧激光扫描匹配估计位姿增量，将观测概率更新到二维占据栅格地图，并通过回环检测消除累计漂移。',
+      handsOnSteps: {
+        hardware: '1）确认激光雷达水平安装且视场无遮挡，启动驱动查看实时点云；2）遥控小车沿纸箱搭建的“回”字形闭环场地低速匀速巡航；3）运行 GMapping / Cartographer 节点观察栅格地图动态生成；4）对比开启/关闭回环闭合前后的墙体错位误差，保存地图文件。',
+        simulation: '1）启动 Gazebo 室内走廊场景与虚拟2D激光雷达；2）使用键盘控制节点采集 rosbag 激光与里程计数据；3）调节建图分辨率与扫描匹配权重，量化对比生成地图与真值平面图的墙体尺寸偏差。'
+      },
+      commonFaults: [
+        '地图出现重影或墙体“转歪” → 小车原地旋转角速度过快导致扫描匹配失锁，需限速 <0.3 rad/s 并检查TF坐标变换',
+        'RViz 中看不到激光点云 → 串口权限未配置（/dev/ttyUSB0）或 Fixed Frame 未设为 map/base_link',
+        '玻璃幕墙或黑色吸光物体缺失 → 激光透射或反射率过低，在实验区边缘贴置漫反射纸板并记录传感器物理局限'
+      ],
+      worksheetPrompts: [
+        '实测实验场地的两条垂直走廊真实长度，与生成栅格地图中的像素换算长度对比，计算建图相对误差（%）。',
+        '分析“快速原地转弯”导致地图重影的数学/物理原因，并写出你设定的安全巡航线速度与角速度上限。',
+        '在玻璃或深色障碍物附近观察点云异常，提出至少一种多传感器融合弥补方案。'
+      ],
+      exitTickets: [
+        { q: '占据栅格地图中，灰、白、黑三种颜色通常分别代表什么状态？', a: '灰=未知区域、白=空闲可通行区域、黑=障碍物占据区域。', bloom: '理解' },
+        { q: '仅依靠车轮编码器里程计建图而不做激光扫描匹配与回环检测，会出现什么典型问题？', a: '车轮打滑与角度微小误差会随路径累积，导致闭环处地图错位（累计漂移）。', bloom: '分析' },
+        { q: '若在长直、两侧完全对称的走廊建图时机器人定位沿前进方向滑动，原因是什么？如何缓解？', a: '几何退化导致激光帧间纵向特征不足；可增加非对称路标、融合里程计/IMU或视觉特征。', bloom: '评价' }
+      ],
+      differentiation: {
+        support: '提供一键启动脚本与标注好 TF 坐标树的排查清单，聚焦遥控巡航速度控制与地图尺寸测量。',
+        core: '独立配置激光驱动、TF变换与建图参数，完成闭环建图并量化对比不同巡航速度下的建图精度。',
+        extension: '导出 rosbag 数据集对比两种建图参数（如粒子数/栅格分辨率 0.05m vs 0.02m）的 CPU 占用与误差权衡，尝试在地图中设置目标点执行 AMCL 定位。'
+      }
+    },
+
+    ros2_pubsub: {
+      id: 'ros2_pubsub',
+      title: 'ROS2 节点通信与话题/服务架构实验',
+      domain: '机器人软件中间件与分布式系统',
+      recommendedEquip: ['sbc_linux', 'simulator_only'],
+      coreConcepts: ['计算图与节点 (Node)', '发布/订阅异步通信 (Topic)', '请求/响应同步通信 (Service)', '服务质量策略 (QoS)'],
+      bilingualTerms: [
+        ['计算图节点', 'ROS2 Node'],
+        ['话题发布/订阅', 'Topic Pub/Sub'],
+        ['服务请求/响应', 'Service Client/Server'],
+        ['服务质量策略', 'QoS Profile'],
+        ['消息接口定义', 'Message Interface']
+      ],
+      hookScenario: '展示一台多传感器机器人同时运行雷达、相机、避障与急停模块：如果所有代码写在一个死循环里，相机卡顿0.5秒会发生什么？引出解耦式分布式通信架构。',
+      coreMechanism: 'ROS2 基于 DDS 中间件实现去中心化发现与通信：高频流式传感器数据使用 Topic（多对多异步发布/订阅）并配置 Best-Effort 或 Reliable QoS；低频关键状态切换（如触发校准或急停复位）使用 Service（请求/响应），通过 rqt_graph 可视化整个系统的通信拓扑。',
+      handsOnSteps: {
+        hardware: '1）在树莓派/Jetson上初始化 ROS2 工作空间并验证同局域网 DOMAIN_ID 隔离；2）编写传感器数据发布节点与安全监控订阅节点；3）人为制造 QoS 不匹配（Reliable vs Best-Effort）并观察丢包/断联诊断；4）实现“超阈值触发急停服务”的闭环通信并用 rqt_graph 截图验收。',
+        simulation: '1）在仿真环境中启动 Turtlesim 或虚拟小车节点；2）编写自定义速度控制发布节点与边界检测订阅节点；3）新增重置/限速 Service，用 ros2 topic hz/echo/bw 量化通信频率与延迟；4）完成 QoS 策略对比实验。'
+      },
+      commonFaults: [
+        '订阅端收不到任何消息但无报错 → Topic 名称拼写不一致、ROS_DOMAIN_ID 冲突或发布/订阅端 QoS 不兼容',
+        '同教室多组机器人的话题互相串台 → 未按组号设置独立的 ROS_DOMAIN_ID 环境变量',
+        '节点编译通过但 ros2 run 找不到 → 未执行 source install/setup.bash 刷新环境路径'
+      ],
+      worksheetPrompts: [
+        '画出本组实现的计算图（节点、Topic 名称、消息类型、Service 名称），说明为何急停指令不适合用 Best-Effort Topic。',
+        '记录将发布频率从 10Hz 提升到 100Hz 时的实测带宽（ros2 topic bw）与端到端延迟变化。',
+        '复现一次 QoS 不兼容故障，记录 ros2 topic info -v 的诊断输出及修复方法。'
+      ],
+      exitTickets: [
+        { q: '为什么机器人教室里多台设备接入同一 Wi-Fi 时必须分配不同的 ROS_DOMAIN_ID？', a: '避免基于 DDS 组播自动发现机制导致不同小组的同名话题（如 /cmd_vel）互相干扰控制。', bloom: '理解' },
+        { q: '高频激光雷达扫描数据与“请求重置里程计”操作，分别应选用 Topic 还是 Service？为什么？', a: '激光数据用 Topic（单向高频流）；重置里程计用 Service（低频且需要明确成功/失败回执）。', bloom: '分析' },
+        { q: '当发布者设置为 Best-Effort 而订阅者要求 Reliable 时，ROS2 会如何处理？', a: '二者 QoS 不兼容，DDS 不会建立连接，订阅者无法收到消息。', bloom: '评价' }
+      ],
+      differentiation: {
+        support: '提供带详细注释的 Python 节点脚手架与命令速查卡，完成发布频率修改与阈值报警逻辑填空。',
+        core: '完整实现 Publisher、Subscriber 与 Service 三个节点，独立定位并修复预设的 QoS/Topic 故障包。',
+        extension: '自定义 `.msg` 接口封装多传感器时间戳，引入 Lifecycle Node 或 Action 实现带进度反馈与可取消的长时任务。'
+      }
+    },
+
+    arm_kinematics: {
+      id: 'arm_kinematics',
+      title: '多自由度机械臂正逆运动学实验',
+      domain: '机构运动学与空间坐标变换',
+      recommendedEquip: ['robot_arm', 'microcontroller'],
+      coreConcepts: ['关节空间与笛卡尔工作空间', '正向运动学 (Forward Kinematics)', '逆向运动学多解性 (Inverse Kinematics)', '奇异位形与限位保护'],
+      bilingualTerms: [
+        ['正向运动学', 'Forward Kinematics (FK)'],
+        ['逆向运动学', 'Inverse Kinematics (IK)'],
+        ['自由度', 'Degrees of Freedom (DOF)'],
+        ['工作空间', 'Workspace'],
+        ['奇异点', 'Singularity']
+      ],
+      hookScenario: '在桌面标定纸上放置三个不同坐标的目标物块，提问：人手伸去拿水杯时，大脑想的是杯子的 (x,y,z) 位置，而舵机只听懂角度 (θ1, θ2, θ3)，如何搭建两者之间的数学桥梁？',
+      coreMechanism: '正向运动学根据各连杆长度与关节角通过三角/齐次矩阵求末端执行器位姿；逆向运动学根据目标点 (x, y, z) 反解关节角（常存在“肘上/肘下”多解或超出工作空间无解），必须在软件层实施关节限位检查与速度插值平滑。',
+      handsOnSteps: {
+        hardware: '1）固定桌面夹具并测量连杆实际长度 L1/L2；2）在坐标标定纸上输入3组关节角，验证正运动学预测坐标与实际落点的毫米误差；3）编写/调用二连杆逆运动学解析解，控制末端依次点触 A→B→C 坐标；4）测试工作空间边界点，验证软件越界拦截机制。',
+        simulation: '1）在运动学仿真器中建立3自由度机械臂连杆模型；2）绘制可达工作空间点云边界；3）实现逆运动学“肘上/肘下”双解切换与直线轨迹插值，观察接近奇异点时关节角速度的突变。'
+      },
+      commonFaults: [
+        '输入合法坐标却撞击桌面 → Z 轴基座偏置未计入夹爪长度，或舵机正反方向定义与数学坐标系相反',
+        '逆解出现 NaN 程序崩溃 → 目标点距离大于 L1+L2，余弦定理 arccos 输入超出 [-1, 1] 范围未做钳位保护',
+        '末端到达位置偏差超过 1cm → 舵机机械回程间隙或重力下垂未做偏置标定'
+      ],
+      worksheetPrompts: [
+        '记录 3 组关节角下正运动学理论计算坐标与标定纸实测坐标的误差 Δx、Δy，分析系统误差来源。',
+        '针对目标点 (x, y) 写出余弦定理逆解公式，并列出代码中必须加入的 3 条越界安全校验条件。',
+        '比较关节空间点到点运动与笛卡尔直线插值运动的末端轨迹差异。'
+      ],
+      exitTickets: [
+        { q: '已知机械臂所有关节角度，求解末端执行器空间坐标属于正运动学还是逆运动学？', a: '正向运动学（Forward Kinematics）。', bloom: '记忆' },
+        { q: '编写逆运动学程序时，为什么在调用 arccos() 前必须先校验目标距离 r <= L1 + L2？', a: '防止目标超出工作空间导致数学定义域错误（NaN），进而向舵机发送非法脉冲造成撞机。', bloom: '分析' },
+        { q: '面对同一可达点存在“肘上”与“肘下”两组逆解时，工程上通常依据什么准则选解？', a: '优先选择距离当前关节角位移最小、无桌面/障碍物碰撞且远离限位的解。', bloom: '评价' }
+      ],
+      differentiation: {
+        support: '提供平面二连杆交互坐标计算表与安全限位保护函数，学生重点完成标定纸实测验证与3点搬运序列编排。',
+        core: '独立推导并实现平面2-3自由度正逆运动学代码，加入工作空间越界拦截并完成误差量化报告。',
+        extension: '引入梯形/S型速度插值实现直线轨迹规划，并在有障碍物条件下对比“肘上/肘下”避障选解策略。'
+      }
+    },
+
+    sensor_calibration: {
+      id: 'sensor_calibration',
+      title: 'IMU/相机/编码器多传感器标定实验',
+      domain: '传感器工程与误差建模',
+      recommendedEquip: ['imu_encoder', 'camera_depth', 'microcontroller'],
+      coreConcepts: ['零偏与尺度因子 (Bias & Scale)', '随机噪声与阿伦方差直觉', '相机内参标定与畸变矫正', '互补滤波/加权融合'],
+      bilingualTerms: [
+        ['零点漂移', 'Zero Bias / Drift'],
+        ['传感器标定', 'Sensor Calibration'],
+        ['畸变矫正', 'Distortion Rectification'],
+        ['信噪比', 'Signal-to-Noise Ratio'],
+        ['互补滤波', 'Complementary Filter']
+      ],
+      hookScenario: '现场演示一个未标定的IMU静止平放桌面1分钟，积分出的角度竟然自己“转了15度”，引发认知冲突：为什么昂贵的传感器也会“说谎”？',
+      coreMechanism: '任何物理传感器都包含系统误差（零偏、尺度因子、安装偏角、镜头径向畸变）与随机噪声。通过静态多姿态采样、棋盘格重投影优化与已知基准距离比对，可估计标定参数消除系统误差，再用低通/互补滤波抑制高频噪声与积分漂移。',
+      handsOnSteps: {
+        hardware: '1）采集静止状态下 IMU 60秒原始数据，计算三轴陀螺仪零偏与标准差；2）用标准尺与固定脉冲测试编码器轮径/脉冲当量标定；3）若配备相机，拍摄15张不同角度棋盘格计算内参并对比畸变矫正前后直线弯曲度；4）验证标定前后航向角积分误差改善幅度。',
+        simulation: '1）在仿真数据流中注入已知零偏、温漂与高斯白噪声；2）编写静态零偏估计与六面体加速度计标定脚本；3）实现加速度计+陀螺仪互补滤波，对比标定前后的 RMSE 均方根误差。'
+      },
+      commonFaults: [
+        '标定采样期间桌面有轻微震动 → 零偏估计被污染，需重新静置并剔除 3σ 异常离群点',
+        '相机棋盘格标定重投影误差 >1.5px → 棋盘格拍摄角度过于单一或画面运动模糊，需覆盖四角与倾斜视角',
+        '陀螺仪积分方向相反 → 芯片安装轴向与右手坐标系未对齐，需核对丝印坐标轴'
+      ],
+      worksheetPrompts: [
+        '记录 IMU 静止60秒标定前后的均值零偏、标准差以及积分角度漂移量，计算改善百分比。',
+        '说明“系统误差（偏差）”与“随机噪声（方差）”的本质区别，并指出哪些能靠标定消除、哪些需靠滤波抑制。',
+        '如果机器人从空调室进入高温室外环境，静态标定参数可能出现什么变化？如何设计在线补偿？'
+      ],
+      exitTickets: [
+        { q: '为什么仅通过对陀螺仪角速度做数值积分无法长期准确获得绝对姿态角？', a: '微小零偏和噪声会在积分过程中随时间不断累积，导致姿态漂移。', bloom: '理解' },
+        { q: '在采集 IMU 静态零偏参数时，为什么不能只采 1 个采样点而要连续采样数百个点求平均？', a: '单点采样包含随机白噪声，多点平均可按 1/√N 抑制随机噪声以更准确估计真实零偏。', bloom: '分析' },
+        { q: '对比互补滤波中权重 α 过大与过小时的姿态响应特征。', a: 'α 偏重陀螺仪则动态响应快但抗漂移弱；偏重加速度计则无长期漂移但易受线性加速震动干扰。', bloom: '评价' }
+      ],
+      differentiation: {
+        support: '提供数据采集可视化脚本与自动绘直方图模板，学生聚焦采集数据、填入零偏参数并直观对比漂移曲线。',
+        core: '独立完成静态零偏标定、轮式里程计比例系数标定及标定前后误差定量对比。',
+        extension: '实现一阶互补滤波或简化一维卡尔曼滤波，针对动态晃动工况寻找最优滤波权重并输出 RMSE 曲线。'
+      }
+    },
+
+    drone_pid: {
+      id: 'drone_pid',
+      title: '室内微小型无人机姿态与 PID 控制实验',
+      domain: '飞行控制与闭环调节',
+      recommendedEquip: ['micro_drone', 'imu_encoder'],
+      coreConcepts: ['四旋翼差速升力与反扭力矩', '比例-积分-微分控制 (PID)', '超调量与稳态误差', '串级控制与安全围栏'],
+      bilingualTerms: [
+        ['比例-积分-微分控制', 'PID Control'],
+        ['超调量', 'Overshoot'],
+        ['稳态误差', 'Steady-State Error'],
+        ['悬停定高', 'Altitude Hold'],
+        ['反扭力矩', 'Reaction Torque']
+      ],
+      hookScenario: '展示无人机在侧风扰动下瞬间倾斜又自动恢复平稳悬停的慢动作视频，思考：飞控芯片在千分之一秒内究竟算了什么？',
+      coreMechanism: '四旋翼通过相邻螺旋桨反向旋转抵消反扭力矩，依靠转速差控制俯仰/滚转/偏航。闭环 PID 控制器根据目标高度/姿态与传感器反馈的误差：P 项提供快速纠正力，I 项消除电池降压或重心偏移带来的稳态误差，D 项阻尼抑制振荡与超调。',
+      handsOnSteps: {
+        hardware: '1）先在单轴测试架或仿真器中验证 PID 参数趋势，严禁未验证参数直接自由起飞；2）在安全网划定起降区检查桨叶保护罩与电量；3）依次测试纯 P、PD、PID 定高悬停曲线，记录上升时间、超调量与稳态误差；4）施加轻风扰动测试恢复时间。',
+        simulation: '1）在二维/三维四旋翼动力学仿真器中设定 1.5m 阶跃定高目标；2）分别扫描 Kp、Ki、Kd 参数观察欠阻尼振荡与过阻尼响应；3）加入阶跃侧风与质量变化扰动，整定满足超调 <10% 的 PID 参数组。'
+      },
+      commonFaults: [
+        '起飞即翻滚 → 螺旋桨正反桨装错或电机转向配置错误，必须在无桨叶或安全架下核对转向',
+        '悬停持续高频抖动 → Kp 或 Kd 过大放大传感器高频噪声，需立即降落并减半增益',
+        '越飞越低无法稳住目标高度 → 电池电压跌落且 Ki=0 存在稳态静差，需更换满电电池并加入小幅积分项与抗积分饱和'
+      ],
+      worksheetPrompts: [
+        '记录 3 组不同 (Kp, Ki, Kd) 参数下的定高响应曲线指标（上升时间、最大超调量、稳态误差）。',
+        '描述当 Kd=0 且 Kp 持续增大时无人机出现的物理现象，并解释 D 项为何被称为“电子阻尼器”。',
+        '列出本组每次起飞前必须两人复核的 4 项硬性安全检查条目。'
+      ],
+      exitTickets: [
+        { q: '四旋翼无人机为何必须成对使用顺时针（CW）和逆时针（CCW）两种螺旋桨？', a: '相互抵消旋转产生的反扭力矩，防止机身在空中失控自转，并通过差速实现偏航控制。', bloom: '理解' },
+        { q: '如果无人机定高悬停时始终稳定在目标高度下方 15cm 处不再上升，最应适当调整哪个参数？', a: '适当增大积分增益 Ki（或检查前馈悬停油门基准）以消除稳态误差。', bloom: '分析' },
+        { q: '若在积分项未加限幅的情况下，无人机被卡在地面导致误差持续累加，松手后会发生什么危险？', a: '会发生“积分饱和（Integral Windup）”，导致电机突然全速猛冲造成撞顶或伤人。', bloom: '评价' }
+      ],
+      differentiation: {
+        support: '先在浏览器/桌面一维定高仿真中完成滑块调参，实机环节采用预设安全参数范围执行定点起降观察。',
+        core: '完成单轴/仿真整定与室内安全网定高测试，定量记录超调量与稳态误差并总结调参口诀。',
+        extension: '设计积分抗饱和（Anti-windup）与低通微分滤波，测试带负载（+15%配重）时的鲁棒性恢复表现。'
+      }
+    },
+
+    line_following: {
+      id: 'line_following',
+      title: '循迹小车与闭环 PID 巡线控制实验',
+      domain: '经典反馈控制与移动机器人',
+      recommendedEquip: ['microcontroller', 'wheeled_chassis', 'imu_encoder'],
+      coreConcepts: ['光电/灰度传感器阵列', '误差归一化加权计算', '开环切换 vs 闭环 PID', '弯道速度自适应'],
+      bilingualTerms: [
+        ['闭环控制', 'Closed-Loop Control'],
+        ['循迹误差', 'Tracking Error'],
+        ['差速转向', 'Differential Steering'],
+        ['阈值标定', 'Threshold Calibration'],
+        ['振荡', 'Oscillation']
+      ],
+      hookScenario: '对比两台小车跑同一条“S”弯赛道：一台左右剧烈摇摆甚至冲出弯道，另一台丝滑贴线疾驰。拆解它们背后控制算法的本质差异。',
+      coreMechanism: '多路灰度/红外传感器检测地面黑白线反射差异并计算偏离中心的连续误差 e(t)，经 PID 控制器映射为左右轮差速增量 Δv，实现快速平滑纠偏；相比简单“偏左就右转”的开关控制，PID 显著降低蛇形摆动并提高过弯上限速度。',
+      handsOnSteps: {
+        hardware: '1）在当前教室光照下完成黑白地面灰度阈值标定；2）先烧录基础开关（Bang-Bang）循迹程序记录单圈用时与摆动情况；3）升级为 P/PD 闭环控制，逐级提高基础车速并整定 Kp、Kd；4）在急弯赛道执行3轮计时赛并分析脱线原因。',
+        simulation: '1）在虚拟赛道环境中配置5路光电传感器模型；2）对比开关控制与 PID 控制在直道、S弯与直角弯的横向偏差 RMS；3）实现弯道自动减速策略冲击最短完赛时间。'
+      },
+      commonFaults: [
+        '小车原地打转或完全无视黑线 → 环境强光直射干扰红外传感器，或左右电机接线极性相反',
+        '直道高频左右画龙 → Kp 过大且缺少 Kd 阻尼，先调小 Kp 再逐步增加 Kd',
+        '高速过急弯直接冲出赛道 → 采样周期过慢或未在大误差区间降低基准前进速度'
+      ],
+      worksheetPrompts: [
+        '记录光照标定时的白色桌面与黑色电工胶带传感器读数，并写出阈值计算式。',
+        '对比 Bang-Bang 控制与 PD 闭环控制的单圈时间、脱线次数和运动平稳性评价。',
+        '解释当小车在急弯丢失全部黑线（全白读数）时，程序应如何记忆上一拍误差实现找回黑线？'
+      ],
+      exitTickets: [
+        { q: '与双路开关控制相比，5路灰度阵列加权求误差的主要优势是什么？', a: '可获得更细粒度的连续偏离量，便于实现按误差比例平滑纠偏。', bloom: '理解' },
+        { q: '当小车在直道上大幅度左右“画龙”振荡时，第一步应该如何调参？', a: '先适当降低比例系数 Kp，随后引入适量微分系数 Kd 抑制振荡。', bloom: '分析' },
+        { q: '教室拉开窗帘后原本完美的小车突然循迹失灵，根本原因和软件改进方向是什么？', a: '环境光改变导致固定阈值失效；可改为启动自适应动态阈值校准或采用归一化比值算法。', bloom: '创造' }
+      ],
+      differentiation: {
+        support: '提供已封装好传感器读数与电机驱动的图形化/Python框架，学生专注阈值测量与单参数 Kp 调节。',
+        core: '完成开关控制与 PD 控制的对照实验，记录至少4组调参数据并完成标准赛道稳定通圈。',
+        extension: '增加基于误差绝对值的自适应速度控制（直道加速、弯道降速）与丢线记忆恢复状态机。'
+      }
+    },
+
+    vision_grasping: {
+      id: 'vision_grasping',
+      title: '基于视觉识别的机器人分拣抓取实验',
+      domain: '计算机视觉与手眼协同',
+      recommendedEquip: ['sbc_linux', 'camera_depth', 'robot_arm'],
+      coreConcepts: ['HSV 色彩空间分割', '轮廓质心提取', '像素坐标到机械臂坐标手眼标定', '抓取状态机与失败重试'],
+      bilingualTerms: [
+        ['手眼标定', 'Hand-Eye Calibration'],
+        ['色彩空间分割', 'HSV Color Segmentation'],
+        ['质心提取', 'Centroid Extraction'],
+        ['形态学滤波', 'Morphological Filtering'],
+        ['抓取流水线', 'Pick-and-Place Pipeline']
+      ],
+      hookScenario: '展示智慧物流分拣线上机械臂按颜色与形状高速抓取包裹的场景，追问：相机看到的只是屏幕里的第 (320, 240) 个像素，机械臂怎么知道它在桌面上几厘米处？',
+      coreMechanism: '视觉端通过 HSV 阈值分割与开闭运算去除噪点，提取目标轮廓质心像素 (u, v)；经由平面单应性/仿射标定矩阵将像素坐标映射为机械臂基座物理坐标 (X, Y)，再调用逆运动学执行“定位→下降→闭合→抬升→放置”安全状态机。',
+      handsOnSteps: {
+        hardware: '1）固定相机俯视支架与桌面标定区，采集4个角点像素与机械臂实测坐标建立映射矩阵；2）调节目标物块 HSV 阈值并用形态学滤波消除反光噪点；3）测试单目标识别→坐标转换→机械臂精准抓取；4）开展红/蓝/绿三色混合分拣准确率与节拍测试。',
+        simulation: '1）在仿真桌面场景加载俯视 RGB 相机与随机色块；2）实现 HSV 分割、质心提取及像素-世界坐标映射；3）评估不同光照扰动与遮挡条件下的抓取成功率并加入失败检测重试逻辑。'
+      },
+      commonFaults: [
+        '抓取位置总是整体偏左 2cm → 相机支架被碰动导致手眼标定失效，需重新采集4点标定并锁紧云台',
+        '反光桌面出现大量虚假目标框 → 未做面积最小阈值过滤或形态学开运算，需增加轮廓面积区间筛选',
+        '夹爪抓空但流程继续执行 → 缺少抓取后视觉复检或电流/限位反馈确认'
+      ],
+      worksheetPrompts: [
+        '记录4个标定角点的像素坐标 (u, v) 与机械臂物理坐标 (X, Y)，验证中心校验点的映射误差（mm）。',
+        '说明为什么颜色识别通常优先采用 HSV 空间而非直接对 RGB 三通道设阈值。',
+        '统计 10 次分拣测试的成功率，按“视觉误检/标定偏差/机械滑脱”分类定位主要瓶颈。'
+      ],
+      exitTickets: [
+        { q: '相比 RGB 色彩空间，HSV 空间在教室光照变化场景下的核心优势是什么？', a: '将色调（H）与亮度（V）分离，光照强弱变化对色调通道干扰更小，阈值更稳健。', bloom: '理解' },
+        { q: '为什么实验开始后如果无意间碰歪了相机支架，机械臂抓取就会系统性偏离？', a: '相机与机械臂基座的相对位姿发生改变，原有的手眼坐标变换矩阵不再成立。', bloom: '分析' },
+        { q: '如果要让系统识别摆放角度各异的长条形工件，除了提取质心坐标外还需要提取什么特征？', a: '需要提取最小外接矩形（minAreaRect）的主轴偏转角，用于控制末端夹爪同步旋转对齐。', bloom: '创造' }
+      ],
+      differentiation: {
+        support: '提供图形化 HSV 阈值调试滑块与预标定映射矩阵，聚焦单色目标识别与抓取流程验证。',
+        core: '独立完成4点手眼标定、形态学去噪与三色分拣状态机，输出10次抓取准确率统计分析。',
+        extension: '增加最小外接矩形角度估计实现任意朝向工件抓取，并在抓取后引入二次视觉校验重试机制。'
+      }
+    }
+  };
+
+  // =========================================================================
+  // 2. SAFETY RISK RULES & HARD-BLOCK ENGINE
+  // =========================================================================
+
+  const BLOCK_RULES = [
+    {
+      id: 'BLK_HV_PRIMARY',
+      title: '禁止小学阶段直接操作高压直流电源或高倍率锂电池 (>24V / 4S-6S LiPo)',
+      severity: 'BLOCK',
+      category: '电气与火灾安全',
+      check: (ctx) => ctx.gradeLevel === 'primary_upper' && ctx.equipment.includes('lipo_high_voltage'),
+      reason: '高倍率锂电池短路瞬间放电电流可达数十安培，极易引发电弧灼伤与热失控起火；小学生手部精细控制及应急避险能力不足，存在重大人身与消防风险。',
+      mitigation: '必须移除高倍率锂电/高压电源，替换为 5V USB 移动电源、自带过流保护的 7.4V 封闭电池盒或改用软件仿真。',
+      safeReplace: { remove: 'lipo_high_voltage', add: 'microcontroller' }
+    },
+    {
+      id: 'BLK_SOLDER_PRIMARY',
+      title: '禁止小学常规大班实验课使用 350°C 恒温电烙铁/热风焊台',
+      severity: 'BLOCK',
+      category: '高温与烫伤安全',
+      check: (ctx) => ctx.gradeLevel === 'primary_upper' && ctx.equipment.includes('soldering_iron'),
+      reason: '电烙铁头温度高达 300-350°C 且伴随焊锡飞溅与助焊剂烟气，小学学段在常规实验室内操作极易造成皮肤烫伤与眼部伤害。',
+      mitigation: '改用免焊接面包板、杜邦插接件、防反接 PH2.0/Grove 端子或磁吸模块连接。',
+      safeReplace: { remove: 'soldering_iron', add: 'microcontroller' }
+    },
+    {
+      id: 'BLK_IND_ARM_K12_LOW',
+      title: '禁止小学与初中学段操作无力矩限制的大功率工业级机械臂 (>50W)',
+      severity: 'BLOCK',
+      category: '机械挤压与碰撞安全',
+      check: (ctx) => (ctx.gradeLevel === 'primary_upper' || ctx.gradeLevel === 'middle') && ctx.equipment.includes('industrial_arm_high_power'),
+      reason: '工业级大功率机械臂缺乏碰撞停机力矩限制，误输入逆解坐标或通信异常可能导致高速甩臂，对中小学生造成严重撞击或挤压伤。',
+      mitigation: '替换为限力矩桌面级教学机械臂（robot_arm）或 Webots/Gazebo 运动学仿真环境。',
+      safeReplace: { remove: 'industrial_arm_high_power', add: 'robot_arm' }
+    },
+    {
+      id: 'BLK_DRONE_LARGE_PRIMARY',
+      title: '禁止小学超30人大班同步实飞多架微小型无人机（碰撞失控风险）',
+      severity: 'BLOCK',
+      category: '飞行安全',
+      check: (ctx) => ctx.gradeLevel === 'primary_upper' && ctx.equipment.includes('micro_drone') && ctx.classSize > 30,
+      reason: '小学超30人大班在室内同时放飞多架无人机，无线频段干扰叠加学生追逐失控，极易发生桨叶割伤或撞击眼部事故。',
+      mitigation: '缩减同时实飞规模（切换为“仿真整定 + 教师防护网内单机轮流演示”模式），或改用纯仿真环境。',
+      safeReplace: { remove: 'micro_drone', add: 'simulator_only' }
+    }
+  ];
+
+  const RISK_RULES = [
+    {
+      id: 'RSK_LIPO_GEN',
+      category: '电气与能源安全',
+      severity: 'HIGH',
+      trigger: (ctx) => ctx.equipment.includes('lipo_high_voltage'),
+      title: '高倍率锂电池防短路与热失控管控',
+      mitigation: '禁止正负极裸露并排放置；上电前必须先用万用表/测电仪检查单节电压（3.7-4.2V）；全程配备防爆收纳袋与干粉灭火器材，下课必须断电分离存储。',
+      preClassCheck: '逐块检查电池鼓包、破皮与XT60防反接插头完好性；确认沙桶/灭火器在2米可达范围内。',
+      emergencyAction: '若发现电池冒烟、刺鼻异味或急剧发热，立即断电并使用长柄夹移入防爆袋/沙桶，迅速疏散学生并开窗通风，严禁直接用水泼洒。'
+    },
+    {
+      id: 'RSK_SOLDER_GEN',
+      category: '高温与通风安全',
+      severity: 'HIGH',
+      trigger: (ctx) => ctx.equipment.includes('soldering_iron'),
+      title: '高温焊台防烫伤与烟气排放规范',
+      mitigation: '操作者必须佩戴防溅护目镜并扎起长发；电烙铁暂停时必须归位烙铁架，禁止甩动焊锡；全程开启抽烟净化器与排风。',
+      preClassCheck: '检查电源线绝缘无破损、耐高温硅胶垫铺设到位、湿海绵/铜丝清洁球备齐。',
+      emergencyAction: '发生烫伤立即使用流动冷水冲洗 15 分钟以上，切勿涂抹牙膏，视伤情通知校医并记录事故。'
+    },
+    {
+      id: 'RSK_IND_ARM_UNI',
+      category: '工业重载机械安全',
+      severity: 'HIGH',
+      trigger: (ctx) => ctx.equipment.includes('industrial_arm_high_power'),
+      title: '工业级机械臂安全围栏与双人监护制度',
+      mitigation: '运行期间严禁任何人员进入红色安全包络圈；必须实行“一人手持硬件急停开关监护、一人低速（≤15%额定速度）点动测试”的双人制度。',
+      preClassCheck: '测试物理硬件急停按钮回路有效，确认软件关节软限位与速度上限已锁定。',
+      emergencyAction: '异常轨迹第一时间拍下急停蘑菇头按钮，切断主伺服供电后方可排查程序。'
+    },
+    {
+      id: 'RSK_DRONE_FLY',
+      category: '低空飞行安全',
+      severity: 'HIGH',
+      trigger: (ctx) => ctx.equipment.includes('micro_drone'),
+      title: '室内无人机防护网、护桨罩与通道隔离',
+      mitigation: '严禁拆除全包围桨叶保护罩；实飞仅限划定防护网/隔离区内部，场外同学保持≥2米距离并佩戴基础护目镜；单次同时起飞不超过2架防信道干扰。',
+      preClassCheck: '核对所有桨叶紧固无裂纹、正反桨安装正确、一键急停/迫降指令测试响应正常。',
+      emergencyAction: '失控偏航立即触发一键断桨急停，切勿伸手凌空抓取正在高速旋转的无人机。'
+    },
+    {
+      id: 'RSK_LIDAR_OPTIC',
+      category: '光学与旋转部件安全',
+      severity: 'MEDIUM',
+      trigger: (ctx) => ctx.equipment.includes('lidar_2d'),
+      title: '激光雷达光学护眼与高速转头防夹规范',
+      mitigation: '虽多为 Class 1 人眼安全激光，仍严禁长时间近距离直视发射窗或使用放大镜聚焦观察；运行中禁止手指触碰旋转光学罩。',
+      preClassCheck: '确认雷达固定螺丝紧固、供电电压符合 5V 规格，避免误接 12V 烧毁电机驱动。',
+      emergencyAction: '若发现电机卡滞异响或外壳过热，立即拔除 USB/供电线停机检查。'
+    },
+    {
+      id: 'RSK_ARM_PINCH',
+      category: '机械夹伤防护',
+      severity: 'MEDIUM',
+      trigger: (ctx) => ctx.equipment.includes('robot_arm') || ctx.equipment.includes('quadruped_kit'),
+      title: '多舵机关节防夹手与堵转过流保护',
+      mitigation: '上电归零前必须将机体架空或净空桌面半径 40cm 区域；严禁在舵机受力运动时伸手强行掰动连杆，防止齿轮扫齿、夹伤手指及舵机堵转发热。',
+      preClassCheck: '检查桌面夹具锁紧、电源限流开关正常、所有舵机接线无拉扯干涉。',
+      emergencyAction: '出现舵机持续高频啸叫或卡死，3秒内切断舵机供电并排查逆解越界角。'
+    },
+    {
+      id: 'RSK_CHASSIS_GROUND',
+      category: '地面移动与跌落防护',
+      severity: 'LOW',
+      trigger: (ctx) => ctx.equipment.includes('wheeled_chassis'),
+      title: '移动底盘防坠落与线缆绊倒管控',
+      mitigation: '桌面调试阶段务必将车轮架空悬离台面（“先架空、后落地”），避免程序异常全速冲下实验台摔毁或砸伤脚部；地面通道禁止拉扯电源延长线。',
+      preClassCheck: '核对车轮紧固、轮底无缠绕杂物、地面赛道边界设置防撞软挡板。',
+      emergencyAction: '小车失控时优先通过遥控急停或从后方拎起底盘，勿迎面阻挡高速轮轴。'
+    },
+    {
+      id: 'RSK_CAMERA_PRIVACY',
+      category: '数据与隐私合规',
+      severity: 'LOW',
+      trigger: (ctx) => ctx.equipment.includes('camera_depth'),
+      title: '视觉实验课人脸隐私与本地存储规范',
+      mitigation: '相机镜头须朝向桌面实验物料区，避免采集学生面部画面；实验图像仅保留在本地局域网/教学机内，课后清理临时视频缓存，符合香港《个人资料（私隐）条例》及校园数据规范。',
+      preClassCheck: '确认俯拍云台角度限定在标定垫区域，关闭一切无关云端同步。',
+      emergencyAction: '若误录含师生人脸素材，当场彻底删除对应本地缓存目录。'
+    },
+    {
+      id: 'RSK_LARGE_CLASS',
+      category: '课堂秩序与安全巡视',
+      severity: 'MEDIUM',
+      trigger: (ctx) => ctx.classSize >= 36,
+      title: '大班额（≥36人）分站轮换与安全员分工机制',
+      mitigation: '大班实验课每组须指定 1 名“设备安全官”（专职负责上电核查与急停待命），实机调试区采取分批轮换制，避免拥挤导致误触电源。',
+      preClassCheck: '提前规划实验台疏散通道宽度≥1.2米，准备备用易损件与助教分工表。',
+      emergencyAction: '如多组同时出现硬件异常，立即暂停全体上电，由教师统一演示排错后再逐组恢复。'
+    },
+    {
+      id: 'RSK_SIM_ERGONOMIC',
+      category: '信息安全与用眼规范',
+      severity: 'LOW',
+      trigger: (ctx) => ctx.equipment.includes('simulator_only') || ctx.equipment.includes('sbc_linux'),
+      title: '仿真软件环境隔离与用眼/电源线安全',
+      mitigation: '所有脚本在本地沙箱/指定工作空间运行，禁止执行来源不明的 sudo 脚本；超过 60 分钟课程须在课中安排 3 分钟离屏讨论与远眺休息。',
+      preClassCheck: '核查离线镜像、ROS_DOMAIN_ID 分组表及机房插线板过载保护状态。',
+      emergencyAction: '虚拟机卡死或 CPU 满载时使用终端终止失控进程并恢复干净快照。'
+    },
+    {
+      id: 'RSK_GENERAL_LAB',
+      category: '通用实验室基础规范',
+      severity: 'LOW',
+      trigger: () => true,
+      title: '实验室“无水饮、先断电后接线、课后复原”底线',
+      mitigation: '实验台严禁放置水杯与食品；插拔任何传感器与电源端子必须严格遵守“先断电、核线序、再上电”；下课前完成器材清点归位与电源总闸关闭。',
+      preClassCheck: '检查实验室总漏电保护开关、急救箱位置及各组器材清点表。',
+      emergencyAction: '出现异味、冒烟或触电征兆，立即按下实验室墙面总急停电源开关并报告实验室管理员。'
+    }
+  ];
+
+  // =========================================================================
+  // 3. CUSTOM TOPIC RESOLVER (Real keyword mapping, never lorem ipsum)
+  // =========================================================================
+
+  function resolveTopic(topicId, customTopicText) {
+    const cleanCustom = (customTopicText || '').trim();
+    if (!cleanCustom && TOPICS_KB[topicId]) {
+      return Object.assign({ isCustom: false }, TOPICS_KB[topicId]);
+    }
+    const base = TOPICS_KB[topicId] || TOPICS_KB.line_following;
+    if (!cleanCustom) {
+      return Object.assign({ isCustom: false }, base);
+    }
+
+    // Domain keyword extraction for genuine tailoring of custom topics
+    const kw = cleanCustom.toLowerCase();
+    const isVision = /视觉|相机|识别|opencv|yolo|图像|颜色|人脸/.test(kw);
+    const isControl = /控制|pid|平衡|浮力|推进|步态|双足|机械臂|运动|无人机|飞控/.test(kw);
+    const isSlam = /建图|slam|雷达|导航|定位|避障|路径/.test(kw);
+    const isComm = /ros|通信|mqtt|网络|协同|集群|多机/.test(kw);
+
+    const detectedDomain = isSlam
+      ? '自主导航与环境建图'
+      : isVision
+        ? '视觉感知与智能交互'
+        : isComm
+          ? '分布式机器人通信与协同'
+          : isControl
+            ? '动力学建模与闭环控制'
+            : '机器人综合工程探究';
+
+    const dynamicConcepts = [
+      cleanCustom + '核心工作机理',
+      isControl ? '闭环反馈与参数整定' : isVision ? '特征提取与坐标映射' : isSlam ? '空间建图与位姿估计' : '输入-处理-执行系统架构',
+      '实验变量控制与误差量化',
+      '边界工况测试与安全约束'
+    ];
+
+    const dynamicTerms = [
+      ['系统闭环', 'Closed-Loop System'],
+      ['参数标定', 'Parameter Calibration'],
+      ['鲁棒性测试', 'Robustness Testing'],
+      ['故障排查', 'Troubleshooting'],
+      [isVision ? '视觉特征' : isSlam ? '环境建图' : isComm ? '消息中间件' : '反馈控制', isVision ? 'Visual Feature' : isSlam ? 'Environment Mapping' : isComm ? 'Message Middleware' : 'Feedback Control']
+    ];
+
+    return {
+      id: 'custom_' + topicId,
+      isCustom: true,
+      title: cleanCustom,
+      domain: detectedDomain,
+      recommendedEquip: base.recommendedEquip,
+      coreConcepts: dynamicConcepts,
+      bilingualTerms: dynamicTerms,
+      hookScenario: `围绕「${cleanCustom}」的真实工程应用场景展示问题情境，引导学生拆解核心输入、控制算法与物理执行之间的因果链路。`,
+      coreMechanism: `本实验聚焦「${cleanCustom}」（归属：${detectedDomain}），通过传感器状态采集、核心算法解算与执行器闭环驱动，对比不同关键参数下系统响应的精度、速度与稳定性，并验证安全边界。`,
+      handsOnSteps: {
+        hardware: `1）按接线与上电规范搭建「${cleanCustom}」硬件测试平台并完成基础自检；2）运行基准配置采集初始性能指标；3）围绕核心控制/感知参数实施至少3组对照实验并记录定量数据；4）引入典型干扰或边界条件验证系统鲁棒性。`,
+        simulation: `1）加载与「${cleanCustom}」匹配的虚拟仿真场景与传感器模型；2）编写/修改核心算法模块并采集基准曲线；3）系统扫描关键参数，量化对比不同配置下的误差与响应时间；4）导出仿真日志撰写调优结论。`
+      },
+      commonFaults: [
+        `「${cleanCustom}」初始化无响应 → 检查供电电压、串口/接口连接及软件配置端口是否匹配`,
+        '实验结果波动大或不可复现 → 环境干扰未隔离或未先完成传感器零点标定，建议固定测试基准面并取3次均值',
+        '极限参数下系统失稳或报错 → 未加入软件输出限幅与异常保护逻辑，须先在低增益下逐步试探边界'
+      ],
+      worksheetPrompts: [
+        `画出「${cleanCustom}」的系统结构框图（标明输入传感器、核心处理模块、执行机构与反馈回路）。`,
+        `记录本组 3 组对照参数下的核心性能指标，分析哪一项参数对系统稳定性影响最显著。`,
+        `列举本实验中观察到的一次典型异常现象，按“现象→假设→验证→修复”四步写出排查过程。`
+      ],
+      exitTickets: [
+        { q: `在「${cleanCustom}」系统中，传感器反馈回路的核心作用是什么？`, a: '实时感知输出与目标之间的偏差并动态纠正，抵抗环境扰动与模型误差。', bloom: '理解' },
+        { q: `若「${cleanCustom}」在对照实验中出现重复性差、数据跳变，应优先从哪两个层面排查？`, a: '硬件层面检查接触松动与环境干扰；软件层面检查传感器标定与滤波参数。', bloom: '分析' },
+        { q: `面向真实落地部署，你会为「${cleanCustom}」补充哪项安全保护或容错策略？`, a: '加入软件参数限幅、超时看门狗急停与传感器异常降级模式。', bloom: '创造' }
+      ],
+      differentiation: {
+        support: `提供「${cleanCustom}」完整参考接线/框架模板与参数调节区间提示卡，确保完成基准功能验证与数据记录。`,
+        core: `独立完成「${cleanCustom}」系统联调、3组对照实验与误差定量分析报告。`,
+        extension: `在「${cleanCustom}」基准之上增加抗干扰优化或自动化异常处理机制，并提交量化对比评估。`
+      }
+    };
+  }
+
+  // =========================================================================
+  // 4. FIVE MULTI-AGENT STAGE FUNCTIONS (Pure, Deterministic, Auditable)
+  // =========================================================================
+
+  /**
+   * Agent 1: 课程对齐 Agent (CurriculumAlignmentAgent)
+   */
+  function runCurriculumAlignment(ctx, topic) {
+    const grade = GRADE_PROFILES[ctx.gradeLevel] || GRADE_PROFILES.middle;
+    const isSimOnly = ctx.equipment.length === 1 && ctx.equipment[0] === 'simulator_only';
+    const modeText = isSimOnly ? '虚拟仿真实验环境' : '机器人硬件实验平台';
+    const levelAdjust = {
+      beginner: '在脚手架引导下',
+      intermediate: '通过自主合作探究',
+      advanced: '面向工程约束与性能优化'
+    }[ctx.studentLevel] || '通过合作探究';
+
+    const blooms = grade.bloomDistribution;
+    const objectives = [
+      {
+        id: 'OBJ-1',
+        bloom: blooms[0],
+        dimension: '核心原理理解',
+        statement: `能用准确术语阐述「${topic.title}」中 ${topic.coreConcepts[0]} 与 ${topic.coreConcepts[1]} 的基本机理（${grade.mathDepth}）。`
+      },
+      {
+        id: 'OBJ-2',
+        bloom: blooms[1],
+        dimension: '工程实践操作',
+        statement: `${levelAdjust}，在${modeText}中正确完成环境部署、参数配置与「${topic.coreConcepts[2] || '核心模块'}」闭环运行。`
+      },
+      {
+        id: 'OBJ-3',
+        bloom: blooms[2],
+        dimension: '数据与故障分析',
+        statement: `能够采集并量化对比至少 3 组对照实验数据，定位典型异常现象并运用科学方法排除故障。`
+      },
+      {
+        id: 'OBJ-4',
+        bloom: blooms[3],
+        dimension: '安全与规范素养',
+        statement: `严格执行机器人实验室安全检查清单，识别本课器材对应的关键风险点并在异常工况下执行规范应急操作。`
+      },
+      {
+        id: 'OBJ-5',
+        bloom: blooms[4],
+        dimension: '迁移与创新优化',
+        statement: `结合小组实测结果评价当前方案局限，提出至少 1 项面向真实场景的算法、结构或安全改进设想。`
+      }
+    ];
+
+    const bloomCounts = {};
+    objectives.forEach((o) => {
+      bloomCounts[o.bloom] = (bloomCounts[o.bloom] || 0) + 1;
+    });
+
+    const prerequisites = [
+      `编程基础要求：${grade.codeStyle}`,
+      `数理前置要求：${grade.mathDepth}`,
+      isSimOnly
+        ? '操作前置：熟悉教学机基础文件操作与仿真界面视角控制'
+        : '操作前置：了解实验台基本用电安全与器材清点规范'
+    ];
+
+    return {
+      agentName: '课程对齐 Agent',
+      status: 'done',
+      curriculumStandard: grade.curriculumStandard,
+      gradeLabel: grade.label,
+      ageRange: grade.ageRange,
+      domain: topic.domain,
+      objectives,
+      bloomCoverage: Object.keys(bloomCounts),
+      prerequisites,
+      bilingualTerms: ctx.bilingualTerms ? topic.bilingualTerms : [],
+      summary: `已对齐 ${grade.shortLabel} 课标，生成 ${objectives.length} 条 Bloom 分级目标（覆盖 ${Object.keys(bloomCounts).length} 个认知层级）。`
+    };
+  }
+
+  /**
+   * Agent 2: 活动设计 Agent (ActivityDesignAgent)
+   * Guarantee: sum(timeline.minutes) === ctx.durationMinutes ALWAYS!
+   */
+  function runActivityDesign(ctx, topic, alignment) {
+    const grade = GRADE_PROFILES[ctx.gradeLevel] || GRADE_PROFILES.middle;
+    const total = Math.max(30, Math.min(240, Math.round(Number(ctx.durationMinutes) || 90)));
+    const isSimOnly = ctx.equipment.length === 1 && ctx.equipment[0] === 'simulator_only';
+    const hasHardware = ctx.equipment.some((e) => e !== 'simulator_only');
+    const isLargeClass = ctx.classSize >= 36;
+    const groupSize = grade.groupSize;
+    const groupCount = Math.max(1, Math.ceil(ctx.classSize / groupSize));
+
+    // Proportion weights calibrated by duration and grade level
+    let weights;
+    if (total <= 50) {
+      // Compact 40-50 min period
+      weights = [
+        { key: 'hook', title: '情境导入与目标明确', pct: 0.12, color: '#2563eb' },
+        { key: 'safety_brief', title: '核心原理拆解与安全宣贯', pct: 0.18, color: '#0d9488' },
+        { key: 'guided_lab', title: '核心实验搭建与验证', pct: 0.44, color: '#4f46e5' },
+        { key: 'debug_share', title: '调参优化与小组互评', pct: 0.14, color: '#d97706' },
+        { key: 'wrap', title: '随堂检核 (Exit Ticket) 与器材复原', pct: 0.12, color: '#475569' }
+      ];
+    } else if (total <= 100) {
+      // Standard 60-90 min lab session
+      weights = [
+        { key: 'hook', title: '工程情境导入与问题拆解', pct: 0.10, color: '#2563eb' },
+        { key: 'theory', title: '原理解析与双语术语建构', pct: 0.14, color: '#0284c7' },
+        { key: 'safety_brief', title: '器材清点与安全红线核查', pct: 0.10, color: '#0d9488' },
+        { key: 'guided_lab', title: '基准实验实现与首轮验证', pct: 0.28, color: '#4f46e5' },
+        { key: 'tune_lab', title: '对照调参、排错与分层挑战', pct: 0.22, color: '#7c3aed' },
+        { key: 'debug_share', title: '成果展示与同伴互评', pct: 0.08, color: '#d97706' },
+        { key: 'wrap', title: 'Exit Ticket 检核与实验室复原', pct: 0.08, color: '#475569' }
+      ];
+    } else {
+      // Extended 105-240 min university/competition workshop
+      weights = [
+        { key: 'hook', title: '真实工程案例导入与任务书解读', pct: 0.08, color: '#2563eb' },
+        { key: 'theory', title: '数学模型/架构精讲与实验设计', pct: 0.14, color: '#0284c7' },
+        { key: 'safety_brief', title: '安全预检、分组领料与上电自检', pct: 0.08, color: '#0d9488' },
+        { key: 'guided_lab', title: '阶段一：基准系统部署与标定', pct: 0.24, color: '#4f46e5' },
+        { key: 'tune_lab', title: '阶段二：消融对照实验与故障攻坚', pct: 0.24, color: '#7c3aed' },
+        { key: 'debug_share', title: '阶段三：分层拓展答辩与定量评审', pct: 0.14, color: '#d97706' },
+        { key: 'wrap', title: '随堂测验、数据归档与设备清点', pct: 0.08, color: '#475569' }
+      ];
+    }
+
+    // Exact integer minute allocation summing strictly to total
+    const rawMins = weights.map((w) => Math.max(3, Math.floor(total * w.pct)));
+    let diff = total - rawMins.reduce((a, b) => a + b, 0);
+    // Distribute remainder to primary lab activities first
+    const priorityOrder = weights
+      .map((w, idx) => ({ idx, key: w.key, frac: (total * w.pct) - Math.floor(total * w.pct) }))
+      .sort((a, b) => {
+        const aLab = (a.key === 'guided_lab' || a.key === 'tune_lab') ? 1 : 0;
+        const bLab = (b.key === 'guided_lab' || b.key === 'tune_lab') ? 1 : 0;
+        if (bLab !== aLab) return bLab - aLab;
+        return b.frac - a.frac;
+      });
+    let cursor = 0;
+    while (diff !== 0) {
+      const targetIdx = priorityOrder[cursor % priorityOrder.length].idx;
+      if (diff > 0) {
+        rawMins[targetIdx] += 1;
+        diff -= 1;
+      } else if (rawMins[targetIdx] > 3) {
+        rawMins[targetIdx] -= 1;
+        diff += 1;
+      }
+      cursor += 1;
+      if (cursor > 500) break;
+    }
+
+    const detailMap = {
+      hook: {
+        teacherAction: topic.hookScenario + ` 明确本课 ${alignment.objectives.length} 项核心学习目标。`,
+        studentAction: '观察工程现象，结合生活或已有知识提出 1-2 个关键猜想并记录在学习单导入栏。',
+        checkpoint: '全班能口头复述本课要解决的核心工程问题。'
+      },
+      theory: {
+        teacherAction: `结合板书/图示拆解核心机理：${topic.coreMechanism} 强调${grade.mathDepth}层面要点。`,
+        studentAction: '完成原理结构填空，核对关键概念：' + topic.coreConcepts.slice(0, 3).join('、') + '。',
+        checkpoint: '抽查 2 名学生解释核心输入输出链路。'
+      },
+      safety_brief: {
+        teacherAction: hasHardware
+          ? `带领全班逐条宣读本课器材安全红线，强调“先断电后接线、先架空后运行”。${isLargeClass ? '指定每组设备安全官并宣布分批上电轮换次序。' : ''}`
+          : '检查仿真镜像加载、工作空间目录隔离与课中用眼休息提示。',
+        studentAction: hasHardware
+          ? `按每组 ${groupSize} 人清点器材，勾选安全预检表并完成互查签字。`
+          : '启动仿真环境并确认测试脚本可执行。',
+        checkpoint: '100% 小组完成安全预检签核后方可通电/启动实验。'
+      },
+      guided_lab: {
+        teacherAction: `示范关键步骤，巡回指导。重点关注高频故障：${topic.commonFaults[0]}。`,
+        studentAction: isSimOnly ? topic.handsOnSteps.simulation : topic.handsOnSteps.hardware,
+        checkpoint: '各组完成首轮基准运行并记录第 1 组基准数据。'
+      },
+      tune_lab: {
+        teacherAction: `巡场引导变量控制与排错（提醒：${topic.commonFaults[1] || topic.commonFaults[0]}），按进度分发分层支持卡或拓展挑战卡。`,
+        studentAction: `使用 ${grade.codeStyle} 调整核心参数完成至少 3 组对照实验，记录定量误差并填写实验记录单。`,
+        checkpoint: '各组提交对照数据表并至少完成 1 次有效参数优化。'
+      },
+      debug_share: {
+        teacherAction: '选取 2-3 个典型小组（含成功优化组与典型排错组）进行 2 分钟成果展示，引导依据量规互评。',
+        studentAction: '展示关键数据曲线或实机运行效果，陈述一项排查出的故障及改进思路。',
+        checkpoint: '完成组间互评记录与核心结论提炼。'
+      },
+      wrap: {
+        teacherAction: '发布随堂 Exit Ticket 检核题并快速讲评共性误区；督导器材断电清点与台面复原。',
+        studentAction: '独立作答 Exit Ticket，断开电源整理器材归位并由组长核验。',
+        checkpoint: '回收学习单、核验所有器材与电池安全入柜。'
+      }
+    };
+
+    let elapsed = 0;
+    const timeline = weights.map((w, idx) => {
+      const mins = rawMins[idx];
+      const startMin = elapsed;
+      const endMin = elapsed + mins;
+      elapsed = endMin;
+      const d = detailMap[w.key];
+      return {
+        step: idx + 1,
+        key: w.key,
+        phase: w.title,
+        minutes: mins,
+        timeRange: `${String(startMin).padStart(2, '0')}:00 - ${String(endMin).padStart(2, '0')}:00`,
+        color: w.color,
+        teacherAction: d.teacherAction,
+        studentAction: d.studentAction,
+        checkpoint: d.checkpoint
+      };
+    });
+
+    // Build concrete Materials List based on equipment & class size
+    const materialsList = ctx.equipment.map((eqId) => {
+      const item = EQUIPMENT_CATALOG[eqId];
+      if (!item) return null;
+      const needed = groupCount * item.unitPerGroup;
+      const spare = Math.max(1, Math.ceil(needed * 0.15));
+      return {
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        perGroup: item.unitPerGroup,
+        totalNeeded: needed,
+        recommendedWithSpare: needed + spare,
+        voltage: item.voltage,
+        consumables: item.consumables.join('、')
+      };
+    }).filter(Boolean);
+
+    const rotationStrategy = isLargeClass
+      ? `大班策略（${ctx.classSize}人 / ${groupCount}组）：建议采用“A/B半班轮换实测 + 同组角色分工（硬件安全官/编码调试员/数据记录员）”机制，防止实测区拥挤。`
+      : `标准分组策略（${ctx.classSize}人 / ${groupCount}组，每组${groupSize}人）：一桌一套器材同步开展，组内轮换实操与记录职责。`;
+
+    return {
+      agentName: '活动设计 Agent',
+      status: 'done',
+      totalMinutes: total,
+      verifiedSum: timeline.reduce((s, t) => s + t.minutes, 0),
+      groupSize,
+      groupCount,
+      rotationStrategy,
+      timeline,
+      materialsList,
+      summary: `已生成 ${timeline.length} 个环节分钟级流程（精确配平 = ${total} 分钟），规划 ${groupCount} 组器材清单。`
+    };
+  }
+
+  /**
+   * Agent 3: 安全审查 Agent (SafetyReviewAgent)
+   * Blocks unsafe combinations (e.g. high-voltage + primary), emits equipment-specific checklist.
+   */
+  function runSafetyReview(ctx, topic) {
+    const blocks = [];
+    BLOCK_RULES.forEach((rule) => {
+      if (rule.check(ctx)) {
+        blocks.push({
+          id: rule.id,
+          category: rule.category,
+          severity: 'BLOCK',
+          title: rule.title,
+          reason: rule.reason,
+          mitigation: rule.mitigation,
+          safeReplace: rule.safeReplace
+        });
+      }
+    });
+
+    const checklist = [];
+    RISK_RULES.forEach((rule) => {
+      if (rule.trigger(ctx)) {
+        checklist.push({
+          id: rule.id,
+          category: rule.category,
+          severity: rule.severity,
+          title: rule.title,
+          mitigation: rule.mitigation,
+          preClassCheck: rule.preClassCheck,
+          emergencyAction: rule.emergencyAction
+        });
+      }
+    });
+
+    // Check topic-equipment readiness warnings
+    const warnings = [];
+    const isSim = ctx.equipment.includes('simulator_only');
+    if (!isSim && topic.recommendedEquip && topic.recommendedEquip.length > 0) {
+      const missingRec = topic.recommendedEquip.filter((eq) => !ctx.equipment.includes(eq) && eq !== 'simulator_only');
+      if (missingRec.length === topic.recommendedEquip.length) {
+        const names = missingRec.map((id) => (EQUIPMENT_CATALOG[id] ? EQUIPMENT_CATALOG[id].name : id)).join('、');
+        warnings.push(`当前未勾选该主题推荐器材（${names}），也未启用软件仿真；建议补充对应硬件或勾选「仿真实验环境」以确保实验可落地。`);
+      }
+    }
+    if (ctx.equipment.length === 0) {
+      warnings.push('尚未勾选任何实验器材，系统已默认按理论与纯仿真演示准备预案，请勾选实际器材以获得精准风控检查。');
+    }
+
+    // Sort checklist by severity
+    const sevRank = { BLOCK: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+    checklist.sort((a, b) => sevRank[a.severity] - sevRank[b.severity]);
+
+    const blocked = blocks.length > 0;
+    const highRiskCount = checklist.filter((c) => c.severity === 'HIGH').length;
+    const status = blocked ? 'blocked' : (highRiskCount > 0 || warnings.length > 0 ? 'warn' : 'done');
+
+    return {
+      agentName: '安全审查 Agent',
+      status,
+      blocked,
+      blocks,
+      warnings,
+      checklist,
+      totalRulesEvaluated: BLOCK_RULES.length + RISK_RULES.length,
+      triggeredCount: blocks.length + checklist.length,
+      highRiskCount,
+      summary: blocked
+        ? `拦截 ${blocks.length} 项高危不安全组合！必须先替换为安全方案才可实施课堂。`
+        : `通过硬性拦截核查；生成 ${checklist.length} 条器材专属安全检查项（含 ${highRiskCount} 项高风险管控）。`
+    };
+  }
+
+  /**
+   * Safe Substitution Helper for blocked configurations
+   */
+  function applySafeSubstitutions(ctx, safetyReport) {
+    const nextEquip = new Set(ctx.equipment);
+    (safetyReport.blocks || []).forEach((blk) => {
+      if (blk.safeReplace) {
+        if (blk.safeReplace.remove) nextEquip.delete(blk.safeReplace.remove);
+        if (blk.safeReplace.add) nextEquip.add(blk.safeReplace.add);
+      }
+    });
+    return Object.assign({}, ctx, { equipment: Array.from(nextEquip) });
+  }
+
+  /**
+   * Agent 4: 评估 Agent (AssessmentAgent)
+   * Guarantee: sum(rubric.weight) === 100 ALWAYS!
+   */
+  function runAssessment(ctx, topic, safetyReport) {
+    const isHighRiskLab = safetyReport.highRiskCount > 0 || safetyReport.blocked;
+    const isUpper = ctx.gradeLevel === 'high' || ctx.gradeLevel === 'university';
+
+    // Calibrate rubric weights by grade & risk level, strictly summing to 100
+    const weights = isHighRiskLab
+      ? (isUpper ? [20, 30, 25, 15, 10] : [20, 25, 25, 15, 15])
+      : (isUpper ? [25, 35, 15, 15, 10] : [25, 25, 20, 15, 15]);
+
+    const rubric = [
+      {
+        dimension: '核心原理理解与方案设计',
+        weight: weights[0],
+        excellent: `准确阐述「${topic.coreConcepts[0]}」等原理，实验方案变量清晰且能预判关键误差源。`,
+        good: '基本掌握核心原理，能按指引构建完整实验方案。',
+        pass: '在提示下能复述核心概念，方案逻辑基本完整。',
+        needsWork: '对核心机理存在明显概念混淆，未能形成可执行方案。'
+      },
+      {
+        dimension: '实验调试、数据分析与排错',
+        weight: weights[1],
+        excellent: '独立完成联调与≥3组对照实验，数据量化严谨，能依据现象精准定位并修复故障。',
+        good: '完成基准与对照测试，数据记录较完整，能在少量提示下排除故障。',
+        pass: '完成基础运行验证，但对照数据不够充分或依赖教师排错。',
+        needsWork: '未能跑通基准实验，缺少有效实验数据记录。'
+      },
+      {
+        dimension: '安全规范与实验素养',
+        weight: weights[2],
+        excellent: '全程零违规，严格完成上电预检、防夹/防短路管控与课后器材规范复原。',
+        good: '遵守主要安全操作规程，经提醒后能及时纠正细节疏漏。',
+        pass: '存在 1-2 次非高危不规范操作（如未先断电接线），需教师介入纠偏。',
+        needsWork: '忽视安全红线或擅自跳过预检流程（此项触发高危违规时本课成绩一票否决）。'
+      },
+      {
+        dimension: '团队协作与成果汇报',
+        weight: weights[3],
+        excellent: '组内分工高效（安全官/调试/记录协同顺畅），汇报条理清晰且能回应质疑。',
+        good: '成员积极配合，能清晰呈现小组实验结果与核心体会。',
+        pass: '存在分工不均现象，汇报内容偏重过程描述而缺少分析。',
+        needsWork: '小组缺乏协作，未能按时参与课堂展示与互评。'
+      },
+      {
+        dimension: '迁移反思与创新拓展',
+        weight: weights[4],
+        excellent: '能结合实测瓶颈提出有理有据的工程改进设想或完成拓展层挑战任务。',
+        good: '能反思实验误差来源并给出 1 项合理改进建议。',
+        pass: '能回答基础随堂反思题，但缺少延伸思考。',
+        needsWork: '未提交随堂检核与反思总结。'
+      }
+    ];
+
+    const weightSum = rubric.reduce((s, r) => s + r.weight, 0);
+
+    // Extra safety exit ticket when high-risk equipment is present
+    const exitTickets = topic.exitTickets.map((item, i) => ({
+      no: i + 1,
+      question: item.q,
+      referenceAnswer: item.a,
+      bloom: item.bloom
+    }));
+
+    if (safetyReport.highRiskCount > 0) {
+      const topRisk = safetyReport.checklist[0];
+      exitTickets.push({
+        no: exitTickets.length + 1,
+        question: `【安全必答题】针对本课「${topRisk.title}」，若实验过程中出现异常征兆，你的第一响应步骤是什么？`,
+        referenceAnswer: topRisk.emergencyAction,
+        bloom: '应用/安全规范'
+      });
+    }
+
+    return {
+      agentName: '评估 Agent',
+      status: 'done',
+      rubric,
+      weightSum,
+      exitTickets,
+      worksheetQuestions: topic.worksheetPrompts.slice(),
+      summary: `已生成 5 维评分量规（权重校验 = ${weightSum}%）、${exitTickets.length} 道随堂检核题与 ${topic.worksheetPrompts.length} 项学生学习单任务。`
+    };
+  }
+
+  /**
+   * Agent 5: 分层 Agent (DifferentiationAgent) + 10-Slide Outline Generator
+   */
+  function runDifferentiation(ctx, topic, alignment, activity, safetyReport, assessment) {
+    const grade = GRADE_PROFILES[ctx.gradeLevel] || GRADE_PROFILES.middle;
+    const equipNames = ctx.equipment.map((id) => (EQUIPMENT_CATALOG[id] ? EQUIPMENT_CATALOG[id].name : id));
+
+    const supportTier = {
+      label: '支持层（基础脚手架）',
+      targetStudents: '初次接触本主题、前置编程/接线经验薄弱的学生',
+      strategy: topic.differentiation.support,
+      scaffolds: [
+        `提供「${grade.codeStyle}」半成品模板（仅留 2 处关键参数填空）`,
+        '配发带彩图的高频故障快速排查卡片（1对1症状定位）',
+        '降低目标门槛：优先确保基准流程稳定跑通并完成 1 组对比观察'
+      ]
+    };
+
+    const coreTier = {
+      label: '核心层（标准达成）',
+      targetStudents: '大多数达到本学段常规前置基础的学生',
+      strategy: topic.differentiation.core,
+      scaffolds: [
+        `独立按步骤完成 ${activity.timeline.length} 环节探究与至少 3 组定量对照实验`,
+        '完整填写实验记录单误差分析与安全互检签名',
+        '独立作答全部 Exit Ticket 并参与同伴互评'
+      ]
+    };
+
+    const extensionTier = {
+      label: '拓展层（挑战延伸）',
+      targetStudents: '进度领先、具竞赛经验或希望深入底层算法的学有余力学生',
+      strategy: topic.differentiation.extension,
+      scaffolds: [
+        '取消参数脚手架限制，自主设计消融对照实验与量化评价指标',
+        '针对至少 1 种极端/干扰工况（如噪声、负载变化、通信异常）设计鲁棒性保护逻辑',
+        '担任“小组技术顾问”，用同伴教学法协助邻组排查 1 项真实故障'
+      ]
+    };
+
+    // Always generate exactly 10 slides mapped to teaching flow
+    const slideOutline = [
+      {
+        slideNo: 1,
+        title: `封面与工程情境：${topic.title}`,
+        durationHint: `${activity.timeline[0].minutes}分钟`,
+        bullets: [
+          `课程信息：${grade.label} ｜ ${activity.totalMinutes} 分钟 ｜ ${ctx.classSize} 人（${activity.groupCount} 组）`,
+          `情境引入：${topic.hookScenario}`,
+          '驱动问题：今天我们要设计、验证并优化什么系统？'
+        ]
+      },
+      {
+        slideNo: 2,
+        title: '学习目标与双语核心术语',
+        durationHint: '3分钟',
+        bullets: [
+          ...alignment.objectives.slice(0, 3).map((o) => `[${o.bloom}] ${o.statement}`),
+          alignment.bilingualTerms.length
+            ? '中英术语：' + alignment.bilingualTerms.map((t) => `${t[0]} (${t[1]})`).join('；')
+            : '核心概念：' + topic.coreConcepts.join('、')
+        ]
+      },
+      {
+        slideNo: 3,
+        title: safetyReport.blocked ? '【安全拦截警示】方案风险与替代说明' : '实验室安全红线与预检清单',
+        durationHint: '5分钟',
+        bullets: safetyReport.blocked
+          ? [
+              ...safetyReport.blocks.map((b) => `拦截项：${b.title}`),
+              ...safetyReport.blocks.map((b) => `整改要求：${b.mitigation}`)
+            ]
+          : [
+              ...safetyReport.checklist.slice(0, 3).map((c) => `[${c.severity}] ${c.title}：${c.preClassCheck}`),
+              '全体底线：先断电后接线、先架空后运行、异常立停。'
+            ]
+      },
+      {
+        slideNo: 4,
+        title: `核心原理解析：${topic.domain}`,
+        durationHint: '10分钟',
+        bullets: [
+          topic.coreMechanism,
+          '核心概念链：' + topic.coreConcepts.join(' → '),
+          `数理与代码层次：${grade.mathDepth} ｜ ${grade.codeStyle}`
+        ]
+      },
+      {
+        slideNo: 5,
+        title: '实验器材清单与分组职责',
+        durationHint: '4分钟',
+        bullets: [
+          '本课器材：' + (equipNames.length ? equipNames.join('；') : '基础仿真环境'),
+          activity.rotationStrategy,
+          '组内角色：设备安全官（上电核查）＋ 编码调试员 ＋ 数据记录员'
+        ]
+      },
+      {
+        slideNo: 6,
+        title: '分步实验操作指引',
+        durationHint: `${(activity.timeline.find((t) => t.key === 'guided_lab') || activity.timeline[2]).minutes}分钟`,
+        bullets: [
+          ctx.equipment.length === 1 && ctx.equipment[0] === 'simulator_only'
+            ? topic.handsOnSteps.simulation
+            : topic.handsOnSteps.hardware,
+          '里程碑验收：先跑通基准版本，再逐一修改单个变量做对照。'
+        ]
+      },
+      {
+        slideNo: 7,
+        title: '常见故障速查与排错策略',
+        durationHint: '穿插指导',
+        bullets: topic.commonFaults.map((f, i) => `故障 ${i + 1}：${f}`)
+      },
+      {
+        slideNo: 8,
+        title: '实验数据记录与误差分析模板',
+        durationHint: '10分钟',
+        bullets: assessment.worksheetQuestions.map((q, i) => `记录任务 ${i + 1}：${q}`)
+      },
+      {
+        slideNo: 9,
+        title: '分层任务卡（支持 / 核心 / 拓展）',
+        durationHint: '分层并行',
+        bullets: [
+          `支持层：${supportTier.strategy}`,
+          `核心层：${coreTier.strategy}`,
+          `拓展层：${extensionTier.strategy}`
+        ]
+      },
+      {
+        slideNo: 10,
+        title: '课堂总结、评分量规与 Exit Ticket',
+        durationHint: `${activity.timeline[activity.timeline.length - 1].minutes}分钟`,
+        bullets: [
+          '评分权重（总计100%）：' + assessment.rubric.map((r) => `${r.dimension} ${r.weight}%`).join(' ｜ '),
+          `随堂检核题（共 ${assessment.exitTickets.length} 题）：${assessment.exitTickets[0].question}`,
+          '下课动作：断电→清点器材→提交实验记录单→关闭总电源。'
+        ]
+      }
+    ];
+
+    return {
+      agentName: '分层 Agent',
+      status: 'done',
+      supportTier,
+      coreTier,
+      extensionTier,
+      slideOutline,
+      summary: `已生成三层差异化指导方案与标准 ${slideOutline.length} 页教学课件大纲。`
+    };
+  }
+
+  // =========================================================================
+  // 5. FULL ORCHESTRATOR & METRICS + EXPORTERS
+  // =========================================================================
+
+  function computeMetrics(ctx, alignment, activity, safety, assessment, diff) {
+    // Transparent deterministic heuristic estimate for prep-time saved (clearly labeled as estimate)
+    const manualBaselineMin =
+      35 + // curriculum & objectives
+      Math.round(ctx.durationMinutes * 0.45) + // timeline & materials
+      safety.checklist.length * 6 + // safety checklist
+      assessment.rubric.length * 5 + assessment.exitTickets.length * 4 + // rubric & exit tickets
+      30; // differentiation + 10-slide outline
+    const reviewOverheadMin = 15 + (safety.blocked ? 10 : 0);
+    const savedEstimateMin = Math.max(25, manualBaselineMin - reviewOverheadMin);
+
+    return {
+      prepTimeSavedEstimateMin: savedEstimateMin,
+      manualBaselineEstimateMin: manualBaselineMin,
+      isEstimate: true,
+      estimateDisclosure: '估算值（基于标准STEM实验课人工编写教案/安全表/量规/课件大纲的经验耗时模型，非大样本实测均值）',
+      safetyCoverageCount: safety.triggeredCount,
+      safetyRulesEvaluated: safety.totalRulesEvaluated,
+      safetyBlocked: safety.blocked,
+      timelineExactMatch: activity.verifiedSum === activity.totalMinutes,
+      rubricWeightExactMatch: assessment.weightSum === 100,
+      bloomLevelsCovered: alignment.bloomCoverage.length,
+      slideCount: diff.slideOutline.length
+    };
+  }
+
+  function runPipeline(rawInput) {
+    const ctx = {
+      gradeLevel: GRADE_PROFILES[rawInput.gradeLevel] ? rawInput.gradeLevel : 'middle',
+      topicId: TOPICS_KB[rawInput.topicId] ? rawInput.topicId : 'quadruped_gait',
+      customTopic: (rawInput.customTopic || '').trim(),
+      durationMinutes: Math.max(30, Math.min(240, Math.round(Number(rawInput.durationMinutes) || 90))),
+      classSize: Math.max(4, Math.min(80, Math.round(Number(rawInput.classSize) || 32))),
+      studentLevel: ['beginner', 'intermediate', 'advanced'].includes(rawInput.studentLevel) ? rawInput.studentLevel : 'intermediate',
+      equipment: Array.isArray(rawInput.equipment) ? Array.from(new Set(rawInput.equipment.filter((e) => Boolean(EQUIPMENT_CATALOG[e])))) : [],
+      bilingualTerms: rawInput.bilingualTerms !== false
+    };
+
+    const topic = resolveTopic(ctx.topicId, ctx.customTopic);
+    const trace = [];
+
+    const alignment = runCurriculumAlignment(ctx, topic);
+    trace.push({ stage: 1, key: 'alignment', agent: alignment.agentName, status: alignment.status, summary: alignment.summary });
+
+    const activity = runActivityDesign(ctx, topic, alignment);
+    trace.push({ stage: 2, key: 'activity', agent: activity.agentName, status: activity.status, summary: activity.summary });
+
+    const safety = runSafetyReview(ctx, topic);
+    trace.push({ stage: 3, key: 'safety', agent: safety.agentName, status: safety.status, summary: safety.summary });
+
+    const assessment = runAssessment(ctx, topic, safety);
+    trace.push({ stage: 4, key: 'assessment', agent: assessment.agentName, status: assessment.status, summary: assessment.summary });
+
+    const differentiation = runDifferentiation(ctx, topic, alignment, activity, safety, assessment);
+    trace.push({ stage: 5, key: 'differentiation', agent: differentiation.agentName, status: differentiation.status, summary: differentiation.summary });
+
+    const metrics = computeMetrics(ctx, alignment, activity, safety, assessment, differentiation);
+
+    return {
+      input: ctx,
+      topic,
+      alignment,
+      activity,
+      safety,
+      assessment,
+      differentiation,
+      metrics,
+      trace
+    };
+  }
+
+  function formatSlideOutlineText(plan) {
+    const lines = [
+      `# ${plan.topic.title} — 10页教学课件大纲`,
+      `学段：${plan.alignment.gradeLabel} ｜ 课时：${plan.activity.totalMinutes}分钟 ｜ 班级：${plan.input.classSize}人`,
+      ''
+    ];
+    plan.differentiation.slideOutline.forEach((s) => {
+      lines.push(`## Slide ${s.slideNo}：${s.title}（${s.durationHint}）`);
+      s.bullets.forEach((b) => lines.push(`- ${b}`));
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function formatMarkdownExport(plan) {
+    const lines = [];
+    lines.push(`# 机器人实验课教案：${plan.topic.title}`);
+    lines.push('');
+    lines.push(`- **生成引擎**：RoboLesson 离线多智能体备课引擎（确定性知识库驱动）`);
+    lines.push(`- **学段/年级**：${plan.alignment.gradeLabel}（${plan.alignment.ageRange}）`);
+    lines.push(`- **课程领域**：${plan.topic.domain}`);
+    lines.push(`- **课时与人数**：${plan.activity.totalMinutes} 分钟 ｜ ${plan.input.classSize} 人（建议 ${plan.activity.groupCount} 组，每组 ${plan.activity.groupSize} 人）`);
+    lines.push(`- **预计节省备课时间**：约 ${plan.metrics.prepTimeSavedEstimateMin} 分钟（${plan.metrics.estimateDisclosure}）`);
+    lines.push('');
+
+    if (plan.safety.blocked) {
+      lines.push('> **[高危安全拦截] 当前配置包含不安全组合，严禁直接开课！请先完成整改：**');
+      plan.safety.blocks.forEach((b) => {
+        lines.push(`> - **${b.title}**：${b.reason} 整改建议：${b.mitigation}`);
+      });
+      lines.push('');
+    }
+
+    lines.push('## 一、课程对齐与 Bloom 学习目标');
+    lines.push(`- **课标映射**：${plan.alignment.curriculumStandard}`);
+    plan.alignment.objectives.forEach((o) => {
+      lines.push(`- **${o.id} [${o.bloom}]（${o.dimension}）**：${o.statement}`);
+    });
+    if (plan.alignment.bilingualTerms.length) {
+      lines.push('');
+      lines.push('### 中英双语核心术语');
+      lines.push(plan.alignment.bilingualTerms.map((t) => `- ${t[0]}：${t[1]}`).join('\n'));
+    }
+    lines.push('');
+
+    lines.push(`## 二、分钟级教学时间轴（总计 ${plan.activity.verifiedSum} 分钟）`);
+    lines.push('| 环节 | 时段 | 时长 | 教师活动 | 学生活动 | 过程检核点 |');
+    lines.push('| --- | --- | --- | --- | --- | --- |');
+    plan.activity.timeline.forEach((t) => {
+      lines.push(`| ${t.step}. ${t.phase} | ${t.timeRange} | ${t.minutes}分 | ${t.teacherAction} | ${t.studentAction} | ${t.checkpoint} |`);
+    });
+    lines.push('');
+
+    lines.push('## 三、实验器材与耗材清单');
+    lines.push(`> ${plan.activity.rotationStrategy}`);
+    lines.push('');
+    if (plan.activity.materialsList.length) {
+      lines.push('| 器材名称 | 分类 | 建议配置（含备品） | 供电/参数 | 配套耗材 |');
+      lines.push('| --- | --- | --- | --- | --- |');
+      plan.activity.materialsList.forEach((m) => {
+        lines.push(`| ${m.name} | ${m.category} | ${m.totalNeeded} 套（含备品 ${m.recommendedWithSpare} 套） | ${m.voltage} | ${m.consumables} |`);
+      });
+    } else {
+      lines.push('- 未勾选具体器材（请按实际教室配置补充）。');
+    }
+    lines.push('');
+
+    lines.push(`## 四、实验安全审查与课前检查表（覆盖 ${plan.safety.triggeredCount} 项）`);
+    plan.safety.checklist.forEach((c) => {
+      lines.push(`- [ ] **[${c.severity}] ${c.title}**（${c.category}）`);
+      lines.push(`  - 课前检查：${c.preClassCheck}`);
+      lines.push(`  - 管控措施：${c.mitigation}`);
+      lines.push(`  - 应急处置：${c.emergencyAction}`);
+    });
+    lines.push('');
+
+    lines.push(`## 五、评分量规（总权重 ${plan.assessment.weightSum}%）`);
+    lines.push('| 评估维度 | 权重 | 优秀 | 良好 | 合格 | 待改进 |');
+    lines.push('| --- | --- | --- | --- | --- | --- |');
+    plan.assessment.rubric.forEach((r) => {
+      lines.push(`| ${r.dimension} | ${r.weight}% | ${r.excellent} | ${r.good} | ${r.pass} | ${r.needsWork} |`);
+    });
+    lines.push('');
+
+    lines.push('## 六、学生实验记录单与随堂检核题 (Exit Ticket)');
+    lines.push('### 学生实验记录单任务');
+    plan.assessment.worksheetQuestions.forEach((q, i) => lines.push(`${i + 1}. ${q}`));
+    lines.push('');
+    lines.push('### 随堂检核题与参考答案');
+    plan.assessment.exitTickets.forEach((e) => {
+      lines.push(`${e.no}. **[${e.bloom}]** ${e.question}`);
+      lines.push(`   - 参考答案：${e.referenceAnswer}`);
+    });
+    lines.push('');
+
+    lines.push('## 七、分层教学指导方案');
+    [plan.differentiation.supportTier, plan.differentiation.coreTier, plan.differentiation.extensionTier].forEach((tier) => {
+      lines.push(`### ${tier.label}`);
+      lines.push(`- 适用对象：${tier.targetStudents}`);
+      lines.push(`- 核心策略：${tier.strategy}`);
+      tier.scaffolds.forEach((s) => lines.push(`- ${s}`));
+    });
+    lines.push('');
+
+    lines.push('## 八、10页教学课件大纲');
+    lines.push(formatSlideOutlineText(plan));
+    return lines.join('\n');
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatPrintableHTML(plan) {
+    const timelineRows = plan.activity.timeline.map((t) =>
+      `<tr><td>${t.step}. ${escapeHtml(t.phase)}</td><td>${escapeHtml(t.timeRange)}<br>(${t.minutes}分)</td><td>${escapeHtml(t.teacherAction)}</td><td>${escapeHtml(t.studentAction)}</td><td>${escapeHtml(t.checkpoint)}</td></tr>`
+    ).join('');
+    const safetyRows = plan.safety.checklist.map((c) =>
+      `<tr><td>&#9744;</td><td><b>${escapeHtml(c.severity)}</b></td><td><b>${escapeHtml(c.title)}</b><br><small>${escapeHtml(c.category)}</small></td><td>${escapeHtml(c.preClassCheck)}<br><b>应急：</b>${escapeHtml(c.emergencyAction)}</td></tr>`
+    ).join('');
+    const rubricRows = plan.assessment.rubric.map((r) =>
+      `<tr><td><b>${escapeHtml(r.dimension)}</b></td><td>${r.weight}%</td><td>${escapeHtml(r.excellent)}</td><td>${escapeHtml(r.good)}</td><td>${escapeHtml(r.pass)}</td><td>${escapeHtml(r.needsWork)}</td></tr>`
+    ).join('');
+    const blockHtml = plan.safety.blocked
+      ? `<div style="border:2px solid #dc2626;background:#fef2f2;padding:10px;margin:12px 0;color:#7f1d1d;"><h3>高危安全拦截警示（严禁直接实施）</h3><ul>${plan.safety.blocks.map((b) => `<li><b>${escapeHtml(b.title)}</b>：${escapeHtml(b.reason)} 建议：${escapeHtml(b.mitigation)}</li>`).join('')}</ul></div>`
+      : '';
+
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(plan.topic.title)} - 教案与安全检查表</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #111827; margin: 24px; line-height: 1.5; font-size: 13px; }
+  h1 { font-size: 20px; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; }
+  h2 { font-size: 15px; margin-top: 18px; color: #1e3a8a; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  .meta { background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  @media print { .no-print { display: none; } body { margin: 12px; } }
+</style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:12px;"><button onclick="window.print()">打印本页</button></div>
+  <h1>机器人实验课教案：${escapeHtml(plan.topic.title)}</h1>
+  <div class="meta">
+    <b>学段：</b>${escapeHtml(plan.alignment.gradeLabel)} ｜
+    <b>课时：</b>${plan.activity.totalMinutes} 分钟 ｜
+    <b>班级人数：</b>${plan.input.classSize} 人（${plan.activity.groupCount} 组） ｜
+    <b>课标映射：</b>${escapeHtml(plan.alignment.curriculumStandard)}<br>
+    <b>备课节省估算：</b>约 ${plan.metrics.prepTimeSavedEstimateMin} 分钟（${escapeHtml(plan.metrics.estimateDisclosure)}）
+  </div>
+  ${blockHtml}
+  <h2>一、学习目标（Bloom认知层级）</h2>
+  <ul>${plan.alignment.objectives.map((o) => `<li><b>[${escapeHtml(o.bloom)}]</b> ${escapeHtml(o.statement)}</li>`).join('')}</ul>
+  <h2>二、分钟级教学流程（总计 ${plan.activity.verifiedSum} 分钟）</h2>
+  <table><thead><tr><th>环节</th><th>时段</th><th>教师活动</th><th>学生活动</th><th>检核点</th></tr></thead><tbody>${timelineRows}</tbody></table>
+  <h2>三、可打印课前安全检查表（核查人签字：____________ 日期：________）</h2>
+  <table><thead><tr><th>核验</th><th>级别</th><th>安全项</th><th>课前检查与应急预案</th></tr></thead><tbody>${safetyRows}</tbody></table>
+  <h2>四、评估量规（权重总计 ${plan.assessment.weightSum}%）</h2>
+  <table><thead><tr><th>维度</th><th>权重</th><th>优秀</th><th>良好</th><th>合格</th><th>待改进</th></tr></thead><tbody>${rubricRows}</tbody></table>
+  <h2>五、学生实验记录单与 Exit Ticket</h2>
+  <ol>${plan.assessment.worksheetQuestions.map((q) => `<li>${escapeHtml(q)}</li>`).join('')}</ol>
+  <ol>${plan.assessment.exitTickets.map((e) => `<li><b>[${escapeHtml(e.bloom)}]</b> ${escapeHtml(e.question)}<br><i>参考答案：${escapeHtml(e.referenceAnswer)}</i></li>`).join('')}</ol>
+</body>
+</html>`;
+  }
+
+  /**
+   * Optional LLM Adapter Payload Builder (Off by Default; Never Makes Network Calls)
+   */
+  function buildOptionalLLMPayload(plan, options) {
+    const opts = options || {};
+    return {
+      enabled: Boolean(opts.enabled),
+      networkCallPerformed: false,
+      note: '可选扩展负载预览：默认关闭，本离线原型不向任何外部 API 发送网络请求。',
+      model: opts.model || 'your-school-openai-compatible-model',
+      messages: [
+        {
+          role: 'system',
+          content: '你是STEM机器人教学润色助手，仅在不改变安全检查项、时间总和与量规权重的前提下优化教学语言。'
+        },
+        {
+          role: 'user',
+          content: JSON.stringify({
+            topic: plan.topic.title,
+            grade: plan.alignment.gradeLabel,
+            durationMinutes: plan.activity.totalMinutes,
+            safetyBlocked: plan.safety.blocked,
+            objectiveCount: plan.alignment.objectives.length,
+            slideTitles: plan.differentiation.slideOutline.map((s) => s.title)
+          })
+        }
+      ]
+    };
+  }
+
+  root.RoboLessonCore = {
+    GRADE_PROFILES,
+    EQUIPMENT_CATALOG,
+    TOPICS_KB,
+    BLOCK_RULES,
+    RISK_RULES,
+    resolveTopic,
+    runCurriculumAlignment,
+    runActivityDesign,
+    runSafetyReview,
+    applySafeSubstitutions,
+    runAssessment,
+    runDifferentiation,
+    runPipeline,
+    formatSlideOutlineText,
+    formatMarkdownExport,
+    formatPrintableHTML,
+    buildOptionalLLMPayload
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  const Core = window.RoboLessonCore;
+
+  // DOM References
+  const elGrade = document.getElementById('gradeLevel');
+  const elTopic = document.getElementById('topicId');
+  const elCustom = document.getElementById('customTopic');
+  const elDuration = document.getElementById('durationMinutes');
+  const elClassSize = document.getElementById('classSize');
+  const elStudentLevel = document.getElementById('studentLevel');
+  const elEquipList = document.getElementById('equipmentList');
+  const elBilingual = document.getElementById('bilingualTerms');
+  const elAdapterEnabled = document.getElementById('adapterEnabled');
+  const elAdapterWrap = document.getElementById('adapterPayloadWrap');
+  const elAdapterBox = document.getElementById('adapterPayloadBox');
+  const elSafetyBanner = document.getElementById('safetyBanner');
+
+  let currentPlan = null;
+  let animTimers = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Populate selectors
+  function initForm() {
+    Object.values(Core.GRADE_PROFILES).forEach((g) => {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = `${g.label}（${g.ageRange}）`;
+      elGrade.appendChild(opt);
+    });
+    elGrade.value = 'university';
+
+    Object.values(Core.TOPICS_KB).forEach((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = `${t.title} [${t.domain}]`;
+      elTopic.appendChild(opt);
+    });
+    elTopic.value = 'lidar_slam';
+
+    Object.values(Core.EQUIPMENT_CATALOG).forEach((eq) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'equip-item';
+      const riskCls = eq.riskLevel === 'HIGH' ? 'risk-high' : eq.riskLevel === 'MEDIUM' ? 'risk-med' : 'risk-low';
+      const riskTxt = eq.riskLevel === 'HIGH' ? '高风险' : eq.riskLevel === 'MEDIUM' ? '中风险' : '常规';
+      lbl.innerHTML = `<input type="checkbox" value="${eq.id}"> <span>${esc(eq.name)}<span class="risk-tag ${riskCls}">${riskTxt}</span></span>`;
+      elEquipList.appendChild(lbl);
+    });
+
+    setEquipmentSelection(['sbc_linux', 'lidar_2d', 'wheeled_chassis', 'imu_encoder']);
+  }
+
+  function setEquipmentSelection(ids) {
+    const set = new Set(ids);
+    elEquipList.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+      cb.checked = set.has(cb.value);
+    });
+  }
+
+  function getFormInput() {
+    const equipment = [];
+    elEquipList.querySelectorAll('input[type="checkbox"]:checked').forEach((cb) => equipment.push(cb.value));
+    return {
+      gradeLevel: elGrade.value,
+      topicId: elTopic.value,
+      customTopic: elCustom.value,
+      durationMinutes: Number(elDuration.value),
+      classSize: Number(elClassSize.value),
+      studentLevel: elStudentLevel.value,
+      equipment,
+      bilingualTerms: elBilingual.checked
+    };
+  }
+
+  function animatePipeline(plan) {
+    animTimers.forEach(clearTimeout);
+    animTimers = [];
+    const nodes = document.querySelectorAll('.agent-node');
+    nodes.forEach((n) => {
+      n.className = 'agent-node';
+      const st = n.querySelector('.agent-status');
+      st.className = 'agent-status st-idle';
+      st.textContent = '排队中';
+    });
+
+    plan.trace.forEach((item, idx) => {
+      const node = document.querySelector(`.agent-node[data-agent="${item.key}"]`);
+      if (!node) return;
+      const t1 = setTimeout(() => {
+        node.className = 'agent-node running';
+        const st = node.querySelector('.agent-status');
+        st.className = 'agent-status st-run';
+        st.textContent = '执行中';
+      }, idx * 90);
+      const t2 = setTimeout(() => {
+        node.className = 'agent-node ' + item.status;
+        const st = node.querySelector('.agent-status');
+        st.className = 'agent-status ' + (item.status === 'blocked' ? 'st-blocked' : item.status === 'warn' ? 'st-warn' : 'st-done');
+        st.textContent = item.status === 'blocked' ? '高危拦截' : item.status === 'warn' ? '风险提示' : '已完成';
+        node.querySelector('.agent-desc').textContent = item.summary;
+      }, idx * 90 + 130);
+      animTimers.push(t1, t2);
+    });
+  }
+
+  function renderMetrics(plan) {
+    document.getElementById('mPrepSaved').textContent = `约 ${plan.metrics.prepTimeSavedEstimateMin} 分钟`;
+    document.getElementById('mPrepNote').textContent = `估算值（人工约${plan.metrics.manualBaselineEstimateMin}分 - 复核耗时）`;
+    document.getElementById('mSafetyCov').textContent = `${plan.metrics.safetyCoverageCount} / ${plan.metrics.safetyRulesEvaluated} 条`;
+    document.getElementById('mSafetySub').textContent = plan.safety.blocked
+      ? `拦截 ${plan.safety.blocks.length} 项高危组合 · 需先整改`
+      : `含 ${plan.safety.highRiskCount} 项高风险管控规则`;
+    document.getElementById('mIntegrity').textContent = `${plan.activity.verifiedSum}分 / ${plan.assessment.weightSum}%`;
+    document.getElementById('mIntegritySub').textContent =
+      (plan.metrics.timelineExactMatch && plan.metrics.rubricWeightExactMatch) ? '时间轴与量规权重精确校验通过' : '校验异常';
+    document.getElementById('mGrouping').textContent = `${plan.activity.groupCount} 组（${plan.activity.groupSize}人/组）`;
+    document.getElementById('mGroupingSub').textContent = `Bloom覆盖 ${plan.metrics.bloomLevelsCovered} 级 · ${plan.metrics.slideCount}页课件`;
+  }
+
+  function renderSafetyBanner(plan) {
+    if (plan.safety.blocked) {
+      elSafetyBanner.className = 'safety-banner show blocked';
+      elSafetyBanner.innerHTML = `
+        <h3>安全审查 Agent 已触发硬性拦截（高危不安全组合）</h3>
+        <ul>${plan.safety.blocks.map((b) => `<li><b>${esc(b.title)}</b>：${esc(b.reason)}<br><b>建议整改：</b>${esc(b.mitigation)}</li>`).join('')}</ul>
+        <button class="btn btn-danger btn-sm" id="btnApplySafeFix">一键替换为安全方案并重新规划</button>
+      `;
+      document.getElementById('btnApplySafeFix').addEventListener('click', () => {
+        const fixed = Core.applySafeSubstitutions(plan.input, plan.safety);
+        setEquipmentSelection(fixed.equipment);
+        executeAndRender();
+        showToast('已按安全审查建议替换高危器材并重新生成教案');
+      });
+    } else if (plan.safety.warnings.length > 0 || plan.safety.highRiskCount > 0) {
+      elSafetyBanner.className = 'safety-banner show warning';
+      const items = [
+        ...plan.safety.warnings.map((w) => `<li><b>配置提示：</b>${esc(w)}</li>`),
+        ...plan.safety.checklist.filter((c) => c.severity === 'HIGH').map((c) => `<li><b>[高风险管控] ${esc(c.title)}：</b>${esc(c.preClassCheck)}</li>`)
+      ];
+      elSafetyBanner.innerHTML = `<h3>安全审查通过（含重点风控提示）</h3><ul>${items.join('')}</ul>`;
+    } else {
+      elSafetyBanner.className = 'safety-banner show safe';
+      elSafetyBanner.innerHTML = `<h3>安全审查通过</h3><div>当前学段与器材组合无硬性拦截项，已生成 ${plan.safety.checklist.length} 条课前与课堂安全检查规范。</div>`;
+    }
+  }
+
+  function renderOverview(plan) {
+    const glossHtml = plan.alignment.bilingualTerms.length
+      ? `<h4 style="margin:14px 0 6px;">中英双语核心术语（适配香港/内地STEM课堂）</h4>
+         <div class="glossary-grid">${plan.alignment.bilingualTerms.map((t) => `<span class="glossary-chip"><b>${esc(t[0])}</b> · ${esc(t[1])}</span>`).join('')}</div>`
+      : '';
+
+    const matRows = plan.activity.materialsList.length
+      ? plan.activity.materialsList.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.category)}</td><td>${m.totalNeeded} 套（含备品 ${m.recommendedWithSpare} 套）</td><td>${esc(m.voltage)}</td><td>${esc(m.consumables)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="muted">未勾选具体器材</td></tr>';
+
+    document.getElementById('panel-overview').innerHTML = `
+      <h3 style="margin:0 0 8px;">${esc(plan.topic.title)} ${plan.topic.isCustom ? '<span class="risk-tag risk-med">自定义主题解析</span>' : ''}</h3>
+      <p class="muted" style="margin:0 0 12px;">
+        <b>学段：</b>${esc(plan.alignment.gradeLabel)} ｜ <b>领域：</b>${esc(plan.topic.domain)} ｜ <b>课标依据：</b>${esc(plan.alignment.curriculumStandard)}
+      </p>
+      <div style="background:#f8fafc;border:1px solid #dce4ef;border-radius:8px;padding:11px 13px;margin-bottom:14px;">
+        <b>核心实验机理：</b>${esc(plan.topic.coreMechanism)}
+      </div>
+      <h4 style="margin:12px 0 6px;">一、Bloom 认知分级学习目标</h4>
+      <table>
+        <thead><tr><th style="width:76px;">编号</th><th style="width:145px;">Bloom 层级</th><th style="width:120px;">能力维度</th><th>可观测目标描述</th></tr></thead>
+        <tbody>
+          ${plan.alignment.objectives.map((o) => `<tr><td>${esc(o.id)}</td><td><span class="bloom-badge">${esc(o.bloom)}</span></td><td>${esc(o.dimension)}</td><td>${esc(o.statement)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <h4 style="margin:12px 0 6px;">二、前置知识与准备要求</h4>
+      <ul style="margin:4px 0 12px 18px;">${plan.alignment.prerequisites.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${glossHtml}
+      <h4 style="margin:14px 0 6px;">三、器材与分组配比清单</h4>
+      <p class="muted" style="margin:0 0 6px;">${esc(plan.activity.rotationStrategy)}</p>
+      <table>
+        <thead><tr><th>器材名称</th><th>类别</th><th>需求数量</th><th>供电/形态</th><th>配套耗材</th></tr></thead>
+        <tbody>${matRows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderTimeline(plan) {
+    const barSegs = plan.activity.timeline.map((t) => {
+      const pct = ((t.minutes / plan.activity.totalMinutes) * 100).toFixed(2);
+      return `<div class="timeline-seg" style="width:${pct}%;background:${t.color};" title="${esc(t.phase)} (${t.minutes}分钟)">${t.step}. ${t.minutes}m</div>`;
+    }).join('');
+
+    const rows = plan.activity.timeline.map((t) => `
+      <tr>
+        <td><b>${t.step}. ${esc(t.phase)}</b></td>
+        <td style="white-space:nowrap;">${esc(t.timeRange)}<br><b>${t.minutes} 分钟</b></td>
+        <td>${esc(t.teacherAction)}</td>
+        <td>${esc(t.studentAction)}</td>
+        <td>${esc(t.checkpoint)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('panel-timeline').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">分钟级课堂流程时间轴</h3>
+        <span class="risk-tag risk-low">精确求和校验：${plan.activity.verifiedSum} / ${plan.activity.totalMinutes} 分钟</span>
+      </div>
+      <div class="timeline-bar">${barSegs}</div>
+      <table>
+        <thead><tr><th style="width:160px;">教学环节</th><th style="width:110px;">时间分配</th><th>教师引导动作</th><th>学生探究活动</th><th style="width:170px;">过程检核点</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderSafety(plan) {
+    const rows = plan.safety.checklist.map((c) => `
+      <tr>
+        <td style="text-align:center;"><input type="checkbox" aria-label="确认完成检查"></td>
+        <td><span class="sev-badge sev-${esc(c.severity)}">${esc(c.severity)}</span></td>
+        <td><b>${esc(c.title)}</b><br><span class="muted">${esc(c.category)}</span></td>
+        <td><b>课前预检：</b>${esc(c.preClassCheck)}<br><b>过程管控：</b>${esc(c.mitigation)}</td>
+        <td>${esc(c.emergencyAction)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('panel-safety').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;">器材专属安全检查表（可勾选/打印）</h3>
+        <button class="btn btn-sm btn-teal no-print" onclick="window.print()">打印安全检查表</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px;">共评估 ${plan.safety.totalRulesEvaluated} 条安全规则，命中 ${plan.safety.triggeredCount} 项（拦截 ${plan.safety.blocks.length} 项 + 检查项 ${plan.safety.checklist.length} 项）。</p>
+      <table>
+        <thead><tr><th style="width:46px;">核验</th><th style="width:72px;">等级</th><th style="width:190px;">风险项与类别</th><th>课前核验与管控要求</th><th style="width:230px;">应急处置预案</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderAssessment(plan) {
+    const rubricRows = plan.assessment.rubric.map((r) => `
+      <tr>
+        <td><b>${esc(r.dimension)}</b></td>
+        <td style="text-align:center;font-weight:700;">${r.weight}%</td>
+        <td>${esc(r.excellent)}</td>
+        <td>${esc(r.good)}</td>
+        <td>${esc(r.pass)}</td>
+        <td>${esc(r.needsWork)}</td>
+      </tr>
+    `).join('');
+
+    const ticketHtml = plan.assessment.exitTickets.map((e) => `
+      <div style="border:1px solid #dce4ef;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fcfdff;">
+        <div><b>第 ${e.no} 题</b> <span class="bloom-badge">${esc(e.bloom)}</span> ${esc(e.question)}</div>
+        <details style="margin-top:6px;">
+          <summary class="muted" style="cursor:pointer;">查看参考答案与评分要点</summary>
+          <div style="margin-top:4px;color:#15803d;font-weight:500;">${esc(e.referenceAnswer)}</div>
+        </details>
+      </div>
+    `).join('');
+
+    document.getElementById('panel-assessment').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">多维评分量规 (Rubric)</h3>
+        <span class="risk-tag risk-low">权重总和校验：${plan.assessment.weightSum}%</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:150px;">评估维度</th><th style="width:58px;">权重</th><th>优秀 (90-100)</th><th>良好 (75-89)</th><th>合格 (60-74)</th><th>待改进 (&lt;60)</th></tr></thead>
+        <tbody>${rubricRows}</tbody>
+      </table>
+      <h4 style="margin:14px 0 6px;">学生实验记录单核心问题</h4>
+      <ol style="margin:4px 0 14px 20px;">${plan.assessment.worksheetQuestions.map((q) => `<li style="margin-bottom:5px;">${esc(q)}</li>`).join('')}</ol>
+      <h4 style="margin:14px 0 8px;">随堂检核题 (Exit Ticket)</h4>
+      ${ticketHtml}
+    `;
+  }
+
+  function renderDifferentiation(plan) {
+    const cards = [
+      { cls: 'diff-support', t: plan.differentiation.supportTier },
+      { cls: 'diff-core', t: plan.differentiation.coreTier },
+      { cls: 'diff-ext', t: plan.differentiation.extensionTier }
+    ];
+    document.getElementById('panel-differentiation').innerHTML = `
+      <h3 style="margin:0 0 10px;">三层差异化教学支架与挑战方案</h3>
+      <div class="diff-grid">
+        ${cards.map(({ cls, t }) => `
+          <div class="diff-card ${cls}">
+            <h4>${esc(t.label)}</h4>
+            <p class="muted" style="margin:0 0 8px;"><b>适用学生：</b>${esc(t.targetStudents)}</p>
+            <p style="margin:0 0 8px;"><b>核心策略：</b>${esc(t.strategy)}</p>
+            <ul style="margin:0 0 0 17px;padding:0;font-size:12.5px;">
+              ${t.scaffolds.map((s) => `<li style="margin-bottom:4px;">${esc(s)}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderSlides(plan) {
+    document.getElementById('panel-slides').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;">10 页课堂教学课件大纲</h3>
+        <button class="btn btn-sm btn-primary no-print" id="btnCopySlidesInline">一键复制大纲文本</button>
+      </div>
+      <div class="slide-grid">
+        ${plan.differentiation.slideOutline.map((s) => `
+          <div class="slide-card">
+            <div><span class="slide-num">Slide ${s.slideNo}</span><b>${esc(s.title)}</b> <span class="muted">(${esc(s.durationHint)})</span></div>
+            <ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('btnCopySlidesInline').addEventListener('click', copySlides);
+  }
+
+  function renderTrace(plan) {
+    const rows = plan.trace.map((t) => `
+      <tr>
+        <td>Stage ${t.stage}</td>
+        <td><b>${esc(t.agent)}</b></td>
+        <td><span class="sev-badge ${t.status === 'blocked' ? 'sev-BLOCK' : t.status === 'warn' ? 'sev-MEDIUM' : 'sev-LOW'}">${esc(t.status.toUpperCase())}</span></td>
+        <td>${esc(t.summary)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('panel-trace').innerHTML = `
+      <h3 style="margin:0 0 8px;">多智能体流水线协同审计日志</h3>
+      <p class="muted" style="margin:0 0 10px;">本引擎采用确定性知识库 + 规则推理流水线，每次输入均可 100% 复现、可审计，杜绝通用大模型“安全幻觉”与“课时凑不齐”问题。</p>
+      <table>
+        <thead><tr><th style="width:76px;">阶段</th><th style="width:150px;">智能体</th><th style="width:96px;">状态</th><th>执行结果摘要</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <h4 style="margin:12px 0 6px;">本次结构化输入快照</h4>
+      <pre class="code-box">${esc(JSON.stringify(plan.input, null, 2))}</pre>
+    `;
+  }
+
+  function updateOptionalAdapter(plan) {
+    const enabled = elAdapterEnabled.checked;
+    elAdapterWrap.style.display = enabled ? 'block' : 'none';
+    if (enabled && plan) {
+      const payload = Core.buildOptionalLLMPayload(plan, { enabled: true });
+      elAdapterBox.textContent = JSON.stringify(payload, null, 2);
+    }
+  }
+
+  function executeAndRender() {
+    const input = getFormInput();
+    currentPlan = Core.runPipeline(input);
+    animatePipeline(currentPlan);
+    renderMetrics(currentPlan);
+    renderSafetyBanner(currentPlan);
+    renderOverview(currentPlan);
+    renderTimeline(currentPlan);
+    renderSafety(currentPlan);
+    renderAssessment(currentPlan);
+    renderDifferentiation(currentPlan);
+    renderSlides(currentPlan);
+    renderTrace(currentPlan);
+    updateOptionalAdapter(currentPlan);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function copySlides() {
+    if (!currentPlan) return;
+    const text = Core.formatSlideOutlineText(currentPlan);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已复制 10 页课件大纲到剪贴板'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已复制 10 页课件大纲'); }
+    catch (e) { showToast('复制失败，请手动选中复制'); }
+    document.body.removeChild(ta);
+  }
+
+  // Wire events
+  function bindEvents() {
+    document.getElementById('btnRun').addEventListener('click', () => {
+      executeAndRender();
+      showToast('5-Agent 备课流水线运行完成');
+    });
+
+    document.getElementById('btnExportMd').addEventListener('click', () => {
+      if (!currentPlan) return;
+      downloadFile(`RoboLesson-${currentPlan.topic.id}.md`, Core.formatMarkdownExport(currentPlan), 'text/markdown;charset=utf-8');
+      showToast('已导出 Markdown 教案');
+    });
+
+    document.getElementById('btnExportHtml').addEventListener('click', () => {
+      if (!currentPlan) return;
+      downloadFile(`RoboLesson-${currentPlan.topic.id}-printable.html`, Core.formatPrintableHTML(currentPlan), 'text/html;charset=utf-8');
+      showToast('已导出可打印 HTML 教案');
+    });
+
+    document.getElementById('btnCopySlides').addEventListener('click', copySlides);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    // Tabs
+    document.getElementById('outputTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+
+    // Quick duration & size pills
+    document.querySelectorAll('.pill[data-dur]').forEach((p) => {
+      p.addEventListener('click', () => {
+        elDuration.value = p.dataset.dur;
+        document.querySelectorAll('.pill[data-dur]').forEach((x) => x.classList.remove('active'));
+        p.classList.add('active');
+      });
+    });
+    document.querySelectorAll('.pill[data-size]').forEach((p) => {
+      p.addEventListener('click', () => {
+        elClassSize.value = p.dataset.size;
+        document.querySelectorAll('.pill[data-size]').forEach((x) => x.classList.remove('active'));
+        p.classList.add('active');
+      });
+    });
+
+    // Quick Demo Presets
+    const PRESETS = {
+      uni_slam: {
+        gradeLevel: 'university',
+        topicId: 'lidar_slam',
+        customTopic: '',
+        durationMinutes: 120,
+        classSize: 32,
+        studentLevel: 'advanced',
+        equipment: ['sbc_linux', 'lidar_2d', 'wheeled_chassis', 'imu_encoder']
+      },
+      mid_quad: {
+        gradeLevel: 'middle',
+        topicId: 'quadruped_gait',
+        customTopic: '',
+        durationMinutes: 90,
+        classSize: 24,
+        studentLevel: 'intermediate',
+        equipment: ['microcontroller', 'quadruped_kit', 'imu_encoder']
+      },
+      pri_unsafe: {
+        gradeLevel: 'primary_upper',
+        topicId: 'line_following',
+        customTopic: '',
+        durationMinutes: 45,
+        classSize: 36,
+        studentLevel: 'beginner',
+        equipment: ['microcontroller', 'wheeled_chassis', 'lipo_high_voltage', 'soldering_iron']
+      },
+      hs_ros: {
+        gradeLevel: 'high',
+        topicId: 'ros2_pubsub',
+        customTopic: '',
+        durationMinutes: 60,
+        classSize: 40,
+        studentLevel: 'intermediate',
+        equipment: ['simulator_only']
+      }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cfg = PRESETS[btn.dataset.preset];
+        if (!cfg) return;
+        elGrade.value = cfg.gradeLevel;
+        elTopic.value = cfg.topicId;
+        elCustom.value = cfg.customTopic;
+        elDuration.value = cfg.durationMinutes;
+        elClassSize.value = cfg.classSize;
+        elStudentLevel.value = cfg.studentLevel;
+        setEquipmentSelection(cfg.equipment);
+        executeAndRender();
+        showToast('已载入场景预设：' + btn.textContent);
+      });
+    });
+
+    elAdapterEnabled.addEventListener('change', () => updateOptionalAdapter(currentPlan));
+  }
+
+  initForm();
+  bindEvents();
+  executeAndRender();
+})();
+</script>
+</body>
+</html>
