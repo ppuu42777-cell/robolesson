@@ -91,3 +91,13 @@
 | **申请编号获取延迟** | 官方说明在线报名后需最多 3 个工作日发放申请编号，临近 2027-01-03 报名易错过提交窗口。 | 务必至少提前 7–10 天完成在线报名，拿到编号后再留出 2 天完成最终邮件核验发送。 |
 | **2027 年 3 月总决赛形式待定** | 总决赛计划于 2027 年 3 月举办，线上/香港现场答辩形式尚未最终定稿。 | 保持离线单文件 Demo 随时可在无网会议室本地演示，同时准备 5 分钟现场路演版 PPT 与粤港澳差旅/签注预案（如需赴港）。 |
 | **纯规则系统 vs 大模型评审观感** | 部分评委可能关注是否集成最新生成式模型。 | 在 PPT 与视频中主动强调“**教育安全场景必须先有确定性护栏，再叠加可选大模型润色**”的工程理念，展示可选 BYOK 适配器接口，化被动为安全可信优势。 |
+
+## 2026-12-22 实测补充（报名入口已核查）
+- 在线演示：https://ppuu42777-cell.github.io/robolesson/
+- 源码仓库：https://github.com/ppuu42777-cell/robolesson
+- 提案 PPT：`RoboLesson-提案计划书.pptx`（12 页，覆盖项目基本信息/痛点/技术方案/预期成果/原创声明）
+- 演示视频：`demo.mp4`（72 秒，无出镜字幕演示），在线链接 https://ppuu42777-cell.github.io/robolesson/demo.mp4
+- 官方报名表（Microsoft Forms，二维码解码）：https://forms.cloud.microsoft/pages/responsepage.aspx?id=hwDoGBmbHU6IqoPOr_iZesSPP3pfGZ1LrQINlogPeNVUNFM4RjhaVTJaQ1NLSklETE42WFo4VkJIMC4u&route=shorturl
+- 表单必填：代表国家/地区、赛道（选 Assigned Challenge - Education & Cultural Creativity）、队伍结构、人数、队名、团队简介（≤200词）、主要成员全名、邮箱、联系电话、同意条款。学生信息字段仅学生组需要，本赛道非学生组。
+- 状态：全名+联系电话为本人信息，待用户提供后填表；3 个工作日内收申请编号。
+- 提案提交邮箱：aiagent_contest@cyberport.hk，标题「申请编号-智能体应用大赛提案提交」，截止 2027-01-03 23:59 (HKT)，附 PPT + 演示视频链接 + 在线演示链接。
